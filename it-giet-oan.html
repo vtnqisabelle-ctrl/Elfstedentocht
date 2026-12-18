@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>It Giet Oan! The Tour from Home</title>
+<meta name="claude:search" content="A single-player digital tabletop board game about the Frisian Elfstedentocht ice-skating race. Play movement and endurance cards, roll dice and stamp a Stempelkaart across a winding 120-space winter map of Friesland against AI bots. Styled like a frosty isometric board game with a card hand and player sheet; similar to Ticket to Ride or Tour de France board games.">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;background:#152433;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#eaf4ff}
+#root:empty::before{content:"Loading It Giet Oan!…";display:block;padding:40vh 0;text-align:center;color:#9cc3e0;letter-spacing:.2em;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+<div id="root"></div>
+<style>
+.flake{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:fall linear infinite}
+.flake-wind{animation-name:fallw}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@keyframes fallw{to{transform:translate(70vw,60vh)}}
+.rain{position:absolute;top:-40px;width:2px;border-radius:2px;background:linear-gradient(180deg,transparent,rgba(190,225,255,.85));transform:rotate(14deg);animation:rainfall linear infinite}
+@keyframes rainfall{to{transform:translate(-18vh,110vh) rotate(14deg)}}
+.swirl{animation-name:swirl}
+@keyframes swirl{0%{transform:translate(0,0)}25%{transform:translate(60px,25vh)}50%{transform:translate(-30px,50vh)}75%{transform:translate(70px,78vh)}100%{transform:translate(-10px,108vh)}}
+.frostvig{background:radial-gradient(ellipse at center,transparent 45%,rgba(220,240,255,.75) 100%)}
+.warmglow{background:radial-gradient(circle at 50% 55%,rgba(255,196,90,.38),rgba(255,140,40,.12) 60%,transparent 80%);animation:glowp 2.4s ease-in-out infinite}
+@keyframes glowp{50%{opacity:.6}}
+.ember{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#ffe9a8,#ffb23c);box-shadow:0 0 8px 2px rgba(255,190,80,.8);animation:rise linear infinite}
+@keyframes rise{to{transform:translate(20px,-105vh);opacity:0}}
+.frostflash{animation:fflash 1.6s ease-out both;background:radial-gradient(circle,rgba(230,246,255,.55),rgba(140,190,230,.25))}
+.frostflash svg,svg.frostflash{background:none}
+@keyframes fflash{0%{opacity:0}10%{opacity:1}100%{opacity:0}}
+.shake{animation:shake .5s ease-in-out}
+@keyframes shake{10%,50%,90%{transform:translateX(-4px)}30%,70%{transform:translateX(4px)}}
+.gust{position:absolute;left:0;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);animation:gust linear infinite}
+@keyframes gust{from{transform:translateX(-40vw)}to{transform:translateX(130vw)}}
+.hop{animation:hop .22s ease-out}
+@keyframes hop{50%{transform:translateY(-8px)}}
+.ringpulse{transform-box:fill-box;transform-origin:center;animation:ringp 1.2s ease-in-out infinite}
+@keyframes ringp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.3)}}
+.spinblade{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.die-roll{animation:dieroll .45s linear infinite}
+@keyframes dieroll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(130deg) translateY(-12px)}50%{transform:rotate(260deg) translateY(0)}75%{transform:rotate(400deg) translateY(-8px)}100%{transform:rotate(540deg) translateY(0)}}
+.pulse-btn{animation:pbtn 1s ease-in-out infinite}
+@keyframes pbtn{50%{box-shadow:0 0 0 4px rgba(255,211,77,.55)}}
+.ready-glow{animation:rglow 1.3s ease-in-out infinite}
+@keyframes rglow{50%{box-shadow:0 0 0 3px rgba(255,211,77,.85),0 0 18px 6px rgba(255,211,77,.5)}}
+.deckglow:hover{box-shadow:0 0 18px 4px rgba(255,255,255,.4)!important}
+.logline{animation:fadein .3s ease-out}
+@keyframes fadein{from{opacity:0;transform:translateX(-6px)}}
+.hand-card{transition:transform .18s ease,box-shadow .18s ease,filter .18s;box-shadow:0 8px 16px rgba(0,0,0,.45);cursor:pointer}
+.hand-card:hover:not(.dis){transform:translateY(-34px) rotate(0deg) scale(1.1)!important;z-index:60!important}
+.hand-card.dis{filter:grayscale(.65) brightness(.8);cursor:not-allowed}
+.hand-card.sel{transform:translateY(-48px) rotate(0deg) scale(1.12)!important;z-index:60!important;box-shadow:0 0 0 3px #ffd34d,0 0 26px 8px rgba(255,211,77,.65)}
+.stamp-in{animation:stampin .6s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes stampin{0%{transform:scale(2.6) rotate(-20deg);opacity:0}55%{transform:scale(.9) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(-4deg);opacity:1}}
+.medal-glow{animation:mglow 2s ease-in-out infinite}
+@keyframes mglow{50%{filter:drop-shadow(0 0 10px rgba(255,211,77,.8))}}
+.crackflash{animation:cflash 1.9s ease-out both;background:radial-gradient(circle,rgba(220,240,255,.45),rgba(20,40,70,.25))}
+@keyframes cflash{0%{opacity:0}8%{opacity:1}80%{opacity:1}100%{opacity:0}}
+</style>
+<script>tailwind={config:{theme:{extend:{}}}}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/framer-motion@10.18.0/dist/framer-motion.js" onerror="console.warn('framer-motion unavailable, using CSS fallback')"></script>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo } = React;
+
+/* ============ Framer Motion (optional, graceful fallback) ============ */
+const FM = window.Motion || window.FramerMotion || null;
+const _mc = {};
+const M = new Proxy({}, {
+  get: (_, tag) => {
+    if (FM && FM.motion && FM.motion[tag]) return FM.motion[tag];
+    return _mc[tag] || (_mc[tag] = React.forwardRef(({ initial, animate, exit, transition, whileHover, whileTap, layout, variants, ...rest }, ref) => React.createElement(tag, { ...rest, ref })));
+  }
+});
+
+/* ============ helpers ============ */
+const rnd = (n) => Math.floor(Math.random() * n);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+let _uid = 0; const uid = () => ++_uid;
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function mulberry(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ABORT = { abort: true };
+const fmtTime = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; const h12 = h % 12 === 0 ? 12 : h % 12; return `${h12}:${String(mm).padStart(2, '0')} ${ap}`; };
+const untilMidnight = (m) => { const left = Math.max(0, 1440 - m); const h = Math.floor(left / 60), mm = left % 60; return mm ? `${h}h ${mm}m` : `${h}h`; };
+
+/* ============ audio ============ */
+let AC = null, SOUND = true;
+function sfx(kind) {
+  if (!SOUND) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t = AC.currentTime;
+    const tone = (f, d, type = 'sine', v = 0.05, delay = 0) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, t + delay); g.gain.exponentialRampToValueAtTime(0.0001, t + delay + d); o.connect(g); g.connect(AC.destination); o.start(t + delay); o.stop(t + delay + d + 0.02); };
+    if (kind === 'step') tone(520 + rnd(80), 0.06, 'triangle', 0.035);
+    else if (kind === 'card') tone(330, 0.09, 'triangle', 0.05);
+    else if (kind === 'dice') for (let i = 0; i < 7; i++) tone(180 + rnd(300), 0.05, 'square', 0.025, i * 0.11);
+    else if (kind === 'stamp') { tone(110, 0.2, 'square', 0.06); tone(220, 0.12, 'triangle', 0.05, 0.05); }
+    else if (kind === 'ding') { tone(880, 0.25, 'sine', 0.05); tone(1320, 0.3, 'sine', 0.04, 0.1); }
+    else if (kind === 'crack') { tone(90, 0.5, 'sawtooth', 0.06); tone(60, 0.6, 'square', 0.04, 0.1); }
+    else if (kind === 'win') [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.3, 'triangle', 0.06, i * 0.15));
+  } catch (e) { }
+}
+
+/* ============ DATA: cities ============ */
+const CITIES = [
+  { n: 'Leeuwarden', tag: 'Start & Finish', x: 610, y: 170, km: 25, ic: '🗼', code: 'LWD', lore: 'Start and finish of the real tour, home of the Oldehove tower. Start at 6:00 AM and finish before midnight.' },
+  { n: 'Sneek', x: 540, y: 300, km: 18, ic: '🏰', code: 'SNK', lore: 'The Waterpoort (water gate) and a water-sports town. First stamp, with lots of spectators cheering.' },
+  { n: 'IJlst', x: 470, y: 370, km: 30, ic: 'WM', code: 'IJL', lore: 'Known for making wooden skates. A good place to repair or improve your skates.' },
+  { n: 'Sloten', x: 500, y: 470, km: 10, ic: '🏘️', code: 'SLO', lore: 'The smallest of the eleven cities, with town walls and a windmill. A narrow, quiet stretch.' },
+  { n: 'Stavoren', x: 150, y: 500, km: 8, ic: 'WM', code: 'STV', lore: 'One of the oldest cities, on the IJsselmeer. Watch out for the strong wind from the lake.' },
+  { n: 'Hindeloopen', x: 170, y: 420, km: 15, ic: '🌉', code: 'HDL', lore: 'Painted furniture and Het Eerste Friese Schaatsmuseum. A real story from the museum\'s collection.' },
+  { n: 'Workum', x: 240, y: 380, km: 18, ic: '🖼️', code: 'WRK', lore: 'An old city of pottery and the Jopie Huisman Museum. Short break with koek en zopie, the hot drinks and snacks on the ice.' },
+  { n: 'Bolsward', x: 320, y: 320, km: 18, ic: '⛪', code: 'BLS', lore: 'A historic town hall, and the halfway point of the tour.' },
+  { n: 'Harlingen', x: 220, y: 200, km: 63, ic: '⛵', code: 'HRL', lore: 'A port city on the Wadden Sea. Cold sea wind.' },
+  { n: 'Franeker', x: 380, y: 170, km: 25, ic: '🔭', code: 'FRK', lore: 'Home of the Eisinga Planetarium (UNESCO World Heritage). Skating as it gets dark.' },
+  { n: 'Dokkum', x: 820, y: 100, km: 25, ic: '⛪', code: 'DOK', lore: 'The last city before the finish, with Saint Boniface. The final push back to Leeuwarden!' },
+];
+const VIA = { 3: [[400, 520], [290, 490]], 8: [[190, 130], [290, 95], [335, 150]], 9: [[500, 75], [680, 45], [770, 60]], 10: [[790, 150], [720, 178], [660, 195]] };
+const STAMP_NAMES = [...CITIES.map(c => c.n.toUpperCase()), 'FINISH'];
+
+/* ============ DATA: the winding 120-space track ============ */
+const TRACK = [], CITY_AT = Array(120).fill(-1);
+let DENSE = [];
+(function build() {
+  const ctrl = [], cityCtrl = [];
+  CITIES.forEach((c, i) => {
+    cityCtrl.push(ctrl.length); ctrl.push([c.x, c.y]);
+    const nx = CITIES[(i + 1) % 11];
+    if (VIA[i]) VIA[i].forEach(p => ctrl.push(p));
+    else {
+      const dx = nx.x - c.x, dy = nx.y - c.y, L = Math.hypot(dx, dy) || 1, nxv = -dy / L, nyv = dx / L, off = (i % 2 ? -1 : 1) * Math.min(40, L * 0.26);
+      ctrl.push([c.x + dx / 3 + nxv * off, c.y + dy / 3 + nyv * off]);
+      ctrl.push([c.x + 2 * dx / 3 - nxv * off, c.y + 2 * dy / 3 - nyv * off]);
+    }
+  });
+  const N = ctrl.length, cityDense = [], SEG = 22;
+  const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; const f = k => 0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2 + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3); return [f(0), f(1)]; };
+  for (let j = 0; j < N; j++) {
+    const ci = cityCtrl.indexOf(j); if (ci >= 0) cityDense[ci] = DENSE.length;
+    const p0 = ctrl[(j - 1 + N) % N], p1 = ctrl[j], p2 = ctrl[(j + 1) % N], p3 = ctrl[(j + 2) % N];
+    for (let s = 0; s < SEG; s++) DENSE.push(cr(p0, p1, p2, p3, s / SEG));
+  }
+  // pass 1: measure each leg along the winding path
+  const subs = CITIES.map((c, k) => { const d0 = cityDense[k], d1 = cityDense[(k + 1) % 11]; const sub = d1 > d0 ? DENSE.slice(d0, d1 + 1) : DENSE.slice(d0).concat([DENSE[d1]]); const cl = [0]; for (let i = 1; i < sub.length; i++) cl.push(cl[i - 1] + Math.hypot(sub[i][0] - sub[i - 1][0], sub[i][1] - sub[i - 1][1])); return { sub, cl, L: cl[cl.length - 1] }; });
+  const totalLen = subs.reduce((a, x) => a + x.L, 0);
+  // allocate the 109 route spaces by map length so every space is evenly spaced
+  const raw = subs.map(x => x.L / totalLen * 109), alloc = raw.map(r => Math.max(1, Math.floor(r)));
+  let rem = 109 - alloc.reduce((a, b) => a + b, 0);
+  const order = raw.map((r, i) => [r - Math.floor(r), i]).sort((a, b) => b[0] - a[0]);
+  for (let j = 0; rem > 0; j = (j + 1) % 11, rem--) alloc[order[j][1]]++;
+  for (let j = 0; rem < 0; j = (j + 1) % 11) { const i = order[10 - j][1]; if (alloc[i] > 1) { alloc[i]--; rem++; } }
+  const rng = mulberry(11);
+  const types = shuffle([...Array(27).fill('std'), ...Array(10).fill('fat'), ...Array(8).fill('equip'), ...Array(6).fill('spec'), ...Array(8).fill('smooth'), ...Array(8).fill('rough'), ...Array(8).fill('cracked'), ...Array(6).fill('narrow'), ...Array(28).fill('enc')].sort(() => rng() - 0.5));
+  let ti = 0, cum = 0;
+  CITIES.forEach((c, k) => {
+    const { sub, cl, L } = subs[k];
+    const at = (s) => { s = clamp(s, 0, L - 0.001); let i = 1; while (i < cl.length - 1 && cl[i] < s) i++; const a = sub[i - 1], b = sub[i], f = (s - cl[i - 1]) / ((cl[i] - cl[i - 1]) || 1); return { x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, ang: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI }; };
+    const p = at(0.5);
+    CITY_AT[TRACK.length] = k;
+    TRACK.push({ x: c.x, y: c.y, ang: p.ang, type: 'city', city: k, km: cum, leg: k });
+    for (let j = 0; j < alloc[k]; j++) {
+      const q = at(L * (j + 1) / (alloc[k] + 1));
+      TRACK.push({ x: q.x, y: q.y, ang: q.ang, type: types[ti++], km: Math.round(cum + c.km * (j + 1) / (alloc[k] + 1)), leg: k });
+    }
+    cum += c.km;
+  });
+})();
+const TOTAL_KM = CITIES.reduce((a, c) => a + c.km, 0);
+const TYPE = {
+  std: { label: 'Canal Ice', eff: 'A standard canal space.', fill: '#d6ebfa', sym: '' },
+  smooth: { label: 'Smooth Ice', eff: '+1 bonus movement.', fill: '#7fe0ff', sym: '+1' },
+  rough: { label: 'Rough Ice', eff: '-1 movement penalty.', fill: '#a8afbd', sym: '-1' },
+  cracked: { label: 'Cracked Ice', eff: '+1 Fatigue gained.', fill: '#ff9d6e', sym: '⚡' },
+  narrow: { label: 'Narrow Passage', eff: 'Full Sprint cannot be played.', fill: '#b79cf0', sym: '↔' },
+  enc: { label: 'Encounter', eff: 'Draw an Encounter card.', fill: '#ffd35c', sym: '?' },
+  fat: { label: 'Fatigue box', eff: 'Draw a Fatigue card (it is shuffled into your deck).', fill: '#ee9bd4', sym: '🥾' },
+  equip: { label: 'Equipment box', eff: 'Draw an Equipment card.', fill: '#8fe3a8', sym: '🎒' },
+  spec: { label: 'Special box', eff: 'Rare. End your turn here to draw an Easy, Medium or Hard Special card.', fill: '#fffbe0', sym: '★' },
+  city: { label: 'City', eff: 'Checkpoint', fill: '#C8102E', sym: '' },
+};
+
+/* ============ DATA: cards (prototype card list) ============ */
+const MAX_DUR = 3;
+const CARD = {
+  easy: { name: 'Easy Skating', kind: 'move', spaces: 1, energy: 0, fatigue: 0, art: '⛸️', txt: '1 space · 0 Energy' },
+  steady: { name: 'Steady Pace', kind: 'move', spaces: 2, energy: 1, fatigue: 0, art: '🏃', txt: '2 spaces · 1 Energy' },
+  fast: { name: 'Fast Skating', kind: 'move', spaces: 3, energy: 2, fatigue: 0, art: '💨', txt: '3 spaces · 2 Energy' },
+  sprint: { name: 'Full Sprint', kind: 'move', spaces: 4, energy: 3, fatigue: 1, art: '⚡', txt: '4 spaces · 3 Energy · +1 Fatigue' },
+  rest: { name: 'Rest', kind: 'endurance', art: '😴', txt: 'Gain 3 Energy' },
+  breathing: { name: 'Controlled Breathing', kind: 'endurance', art: '🌬️', txt: '+2 Energy · -1 Fatigue' },
+  skates: { name: 'Professional Skates', kind: 'equipment', perm: true, art: '⛸️', txt: 'First Movement each turn costs 1 less' },
+  clothing: { name: 'Thermal Clothing', kind: 'equipment', perm: true, art: '🧥', txt: 'Ignore first Weather/Encounter Fatigue' },
+  thermos: { name: 'Thermos', kind: 'equipment', perm: true, art: '☕', txt: '+2 Energy extra when recovering in a city' },
+  repair: { name: 'Repair Kit', kind: 'equipment', art: '🔧', txt: 'Restore 1 durability to damaged gear' },
+  heavy: { name: 'Heavy Legs', kind: 'fatigue', art: '🦵', txt: 'Cannot be played. Discard at end of turn' },
+  exhaust: { name: 'Exhaustion', kind: 'fatigue', art: '🥵', txt: 'Next Movement card costs 1 more Energy' },
+  cramps: { name: 'Muscle Cramps', kind: 'fatigue', art: '⚡', txt: 'Lose 1 Energy when drawn, then discard' },
+  complete: { name: 'Complete Exhaustion', kind: 'fatigue', art: '😵', txt: 'Cannot play Full Sprint' },
+};
+const KIND_TINT = { move: ['#d4ecfb', '#6aa8d8'], endurance: ['#dcf5dd', '#5db46c'], equipment: ['#ffeabb', '#d99a2b'], fatigue: ['#d3c5e6', '#5d4c7c'] };
+const mk = (key) => ({ uid: uid(), key });
+const startingDeck = () => [...Array(2).fill('easy'), ...Array(3).fill('steady'), 'fast', 'sprint', ...Array(2).fill('rest'), 'breathing'].map(mk);
+const FMAX = 10, FWARN = 6; // Fatigue runs 0-10: +1 Energy on Movement from 6, bonk at 10
+const FATIGUE_Q = { heavy: [4, 6], exhaust: [4, 6], cramps: [2, 3], complete: [2, 3] };
+
+/* ============ DATA: events ============ */
+const ENC_DEFS = [
+  { t: 'Friendly Locals', mood: 'warm', x: 'Gain 2 Energy.', q: [2, 3], fn: async a => { a.energy(2); } },
+  { t: 'Slippery Ice', mood: 'ice', x: 'Gain 1 Fatigue and shuffle a Fatigue card into your deck.', q: [2, 3], fn: async a => { a.fatigue(1); a.fcard(1); } },
+  { t: 'Frozen Canal', mood: 'ice', x: 'Your next Movement card moves you 1 space less.', q: [1, 2], fn: async a => { a.slowNext(); } },
+  { t: 'Lost Equipment', x: 'One equipped item loses 1 durability.', q: [1, 2], fn: async a => { a.loseDur(1); } },
+  { t: 'Warm Shelter', mood: 'warm', x: 'Remove 2 Fatigue.', q: [2, 3], fn: async a => { a.fatigue(-2); } },
+  { t: 'Strong Tailwind', mood: 'wind', x: 'Move 2 additional spaces.', q: [1, 1], fn: async a => { await a.forward(2); } },
+  { t: 'Exhausted Skater', x: 'Choose: lose 2 Energy or gain 1 Fatigue.', q: [1, 1], fn: async a => { const c = await a.choose({ title: 'Exhausted Skater', text: 'You are drained. Choose your penalty:', bot: a.botEnergy() >= 5 ? 'energy' : 'fatigue', options: [{ k: 'energy', ic: '🔋', t: 'Lose 2 Energy', d: 'Keep your legs fresh' }, { k: 'fatigue', ic: '🥵', t: 'Gain 1 Fatigue', d: 'A Fatigue card joins your deck' }] }); if (c === 'energy') { a.energy(-2); a.say('You lose 2 Energy.'); } else { a.fatigue(1); a.say('You gain 1 Fatigue.'); } } },
+  { t: 'Local Tradition', mood: 'warm', x: 'Gain 1 Energy and remove 1 Fatigue.', q: [2, 3], fn: async a => { a.energy(1); a.fatigue(-1); } },
+];
+ENC_DEFS.push(
+  { t: 'Generous Skater', mood: 'warm', x: 'Draw an Equipment card.', q: [1, 2], fn: async a => { a.equip(); } },
+  { t: 'Heavy Snowfall', mood: 'wind', x: 'Shuffle 2 Fatigue cards into your deck.', q: [1, 1], fn: async a => { a.fcard(2); } },
+);
+const mkSp = (t, lo, hi, loFn, hiFn, mood) => ({ t, mood, lo, hi, roll: true, x: `Roll 1-3: ${lo}  ·  Roll 4-6: ${hi}`, fn: async (a, d) => { if (d <= 3) { a.say(`Rolled ${d}: ${lo}.`); await loFn(a); } else { a.say(`Rolled ${d}: ${hi}.`); await hiFn(a); } } });
+const SPECIAL_DEFS = {
+  easy: [
+    mkSp('Clear Ice', 'Lose 1 Energy', 'Gain 2 Energy', a => a.energy(-1), a => a.energy(2)),
+    mkSp('Cold Wind', 'Gain 1 Fatigue', 'Remove 1 Fatigue', a => a.fatigue(1), a => a.fatigue(-1), 'wind'),
+    mkSp('Slippery Turn', 'Move 1 space backwards', 'Move 2 spaces forwards', a => a.back(1), a => a.forward(2)),
+    mkSp('Frozen Equipment', 'Lose 1 equipment durability', 'Repair 1 equipment durability', a => a.loseDur(1), a => a.repair(1)),
+    mkSp('Exhausting Stretch', 'Lose 2 Energy', 'Gain 2 Energy', a => a.energy(-2), a => a.energy(2)),
+    mkSp('Unexpected Weather', 'Gain 1 Fatigue', 'Gain 1 Energy and remove 1 Fatigue', a => a.fatigue(1), a => { a.energy(1); a.fatigue(-1); }, 'wind'),
+  ],
+  medium: [
+    mkSp('Hidden Shortcut', 'Move 2 spaces backwards', 'Move 4 spaces forwards', a => a.back(2), a => a.forward(4)),
+    mkSp('Dangerous Ice', 'Gain 2 Fatigue', 'Gain 3 Energy', a => a.fatigue(2), a => a.energy(3), 'ice'),
+    mkSp('Unexpected Detour', 'Lose 3 Energy', 'Move 3 spaces forwards', a => a.energy(-3), a => a.forward(3)),
+    mkSp('Equipment Failure', 'Lose 2 equipment durability', 'Repair 2 equipment durability', a => a.loseDur(2), a => a.repair(2)),
+    mkSp('Freezing Conditions', 'Gain 2 Fatigue', 'Remove 2 Fatigue', a => a.fatigue(2), a => a.fatigue(-2), 'blizzard'),
+    mkSp('Lucky Encounter', 'Lose 2 Energy', 'Gain 4 Energy', a => a.energy(-2), a => a.energy(4)),
+  ],
+  hard: [
+    mkSp('Legendary Shortcut', 'Move 4 spaces backwards', 'Move 7 spaces forwards', a => a.back(4), a => a.forward(7)),
+    mkSp('Extreme Cold', 'Gain 3 Fatigue', 'Remove 3 Fatigue', a => a.fatigue(3), a => a.fatigue(-3), 'blizzard'),
+    mkSp('Last Chance Sprint', 'Lose 5 Energy', 'Move 6 spaces forwards', a => a.energy(-5), a => a.forward(6)),
+    mkSp('Equipment Disaster', 'Lose 2 equipment durability', 'Repair all damaged equipment', a => a.loseDur(2), a => a.repairAll()),
+    mkSp('Frozen Canal', 'Move 3 spaces backwards and gain 2 Fatigue', 'Move 5 spaces forwards', async a => { await a.back(3); a.fatigue(2); }, a => a.forward(5), 'ice'),
+    mkSp('All or Nothing', 'Lose 4 Energy and gain 1 Fatigue', 'Gain 5 Energy and remove 2 Fatigue', a => { a.energy(-4); a.fatigue(1); }, a => { a.energy(5); a.fatigue(-2); }),
+  ],
+};
+
+/* ============ ENGINE ============ */
+const UI = { render() { }, askCity: async () => 'none', askChoice: async (o) => o.bot, mood() { }, crack() { }, sfx };
+
+function createEngine(cfg) {
+  const E = { dead: false };
+  const qi = (cfg.deck || 'quick') === 'full' ? 1 : 0, spN = qi ? 3 : 1, eqN = qi ? 3 : 2;
+  const S = E.S = {
+    players: cfg.players.map((pc, i) => ({ id: i, name: pc.name, isBot: pc.bot, color: COLORS[i], pos: 0, energy: 10, fatigue: 0, stamps: [true, ...Array(11).fill(false)], deck: shuffle(startingDeck()), hand: [], discard: [], equipment: cfg.gear ? [{ key: 'skates', dur: MAX_DUR }, { key: 'clothing', dur: MAX_DUR }] : [], resting: false, nextLess: false })),
+    cur: 0, round: 1, minutes: 360, log: [], story: null, finishOrder: [], cont: false, allDone: false, selected: null, busy: false, over: false, winner: null, timeUp: false,
+    fatigueDeck: shuffle(Object.entries(FATIGUE_Q).flatMap(([k, q]) => Array(q[qi]).fill(k))),
+    equipDeck: shuffle(['skates', 'clothing', 'thermos', 'repair'].flatMap(k => Array(eqN).fill(k))), equipDiscard: [],
+    encDeck: shuffle(ENC_DEFS.flatMap(e => Array(e.q[qi]).fill(e))), encDiscard: [],
+    sp: Object.fromEntries(Object.entries(SPECIAL_DEFS).map(([l, arr]) => [l, { deck: shuffle(arr.flatMap(e => Array(spN).fill(e))), disc: [] }])),
+    specialUsed: false, pending: null, pendingResolve: null, turnResolve: null, humanActive: false, tid: 0,
+    dice: { a: 4, b: 2, rolling: false, result: null }, turn: { moved: false, thermal: false, bonk: false }, movingId: -1,
+  };
+  const sleep = (ms) => new Promise((res, rej) => setTimeout(() => E.dead ? rej(ABORT) : res(), ms));
+  const log = (t) => { S.log.unshift({ id: uid(), t }); if (S.log.length > 60) S.log.pop(); UI.render(); };
+  const cur = () => S.players[S.cur];
+  const hasGear = (p, k) => p.equipment.some(e => e.key === k && e.dur > 0);
+  const say = (t) => { if (S.story) S.story.result = (S.story.result ? S.story.result + ' ' : '') + t; log(t); };
+
+  function drawCard(p) {
+    if (!p.deck.length) { p.deck = shuffle(p.discard); p.discard = []; if (p.deck.length) log(`${p.name} reshuffles the discard pile.`); }
+    if (!p.deck.length) return null;
+    const c = p.deck.pop();
+    if (c.key === 'cramps') { p.energy = Math.max(0, p.energy - 1); p.discard.push(c); log(`${p.name} drew Muscle Cramps: -1 Energy, card discarded.`); return c; }
+    if (p.hand.length >= 7) { p.discard.push(c); return c; }
+    p.hand.push(c); return c;
+  }
+  function addFatigue(p, n, effect) {
+    if (effect && n > 0 && hasGear(p, 'clothing') && !S.turn.thermal) { S.turn.thermal = true; n -= 1; say('Thermal Clothing ignores 1 Fatigue!'); }
+    for (let i = 0; i < n; i++) { if (p.fatigue >= FMAX) break; p.fatigue++; }
+    if (n > 0) log(`${p.name} gains Fatigue (${p.fatigue}/${FMAX}).`);
+    UI.render();
+  }
+  function fatigueCards(p, n = 1) {
+    let g = 0;
+    for (let i = 0; i < n; i++) { const k = S.fatigueDeck.pop(); if (!k) break; p.deck.splice(rnd(p.deck.length + 1), 0, mk(k)); g++; }
+    say(g ? `${p.name} shuffles ${g} Fatigue card${g > 1 ? 's' : ''} into their deck.` : 'The Fatigue deck is empty.'); UI.render();
+  }
+  function dropFatigueCard(p) {
+    for (const pile of [p.deck, p.discard, p.hand]) { const i = pile.findIndex(c => CARD[c.key].kind === 'fatigue'); if (i >= 0) { S.fatigueDeck.unshift(pile.splice(i, 1)[0].key); return; } }
+  }
+  function reduceFatigue(p, n) { for (let i = 0; i < n && p.fatigue > 0; i++) { p.fatigue--; dropFatigueCard(p); } UI.render(); }
+  function giveCard(p, key) { const c = mk(key); if (p.hand.length >= 7) p.discard.push(c); else p.hand.push(c); }
+  function loseDur(p, n) {
+    let lost = 0;
+    for (let i = 0; i < n; i++) {
+      const live = p.equipment.filter(e => e.dur > 0); if (!live.length) break;
+      const g = live[rnd(live.length)]; g.dur--; lost++;
+      if (g.dur <= 0) { p.equipment.splice(p.equipment.indexOf(g), 1); S.equipDiscard.push(g.key); say(`${CARD[g.key].name} breaks!`); }
+      else say(`${CARD[g.key].name} durability ${g.dur}/${MAX_DUR}.`);
+    }
+    if (!lost) say('No equipment to damage.');
+    UI.render();
+  }
+  function repairDur(p, n) {
+    for (let i = 0; i < n; i++) {
+      const hurt = p.equipment.filter(e => e.dur < MAX_DUR).sort((a, b) => a.dur - b.dur);
+      if (!hurt.length) { if (!i) say('Nothing to repair.'); break; }
+      hurt[0].dur++; say(`${CARD[hurt[0].key].name} repaired to ${hurt[0].dur}/${MAX_DUR}.`);
+    }
+    UI.render();
+  }
+  function repairAll(p) { if (p.equipment.some(e => e.dur < MAX_DUR)) say('All equipment fully repaired.'); else say('Nothing to repair.'); p.equipment.forEach(e => e.dur = MAX_DUR); UI.render(); }
+  function drawEquipment(p) {
+    if (!S.equipDeck.length) { S.equipDeck = shuffle(S.equipDiscard); S.equipDiscard = []; }
+    const k = S.equipDeck.pop(); if (!k) { log('The Equipment deck is empty.'); return; }
+    if (k === 'repair') { giveCard(p, 'repair'); log(`${p.name} takes a Repair Kit.`); return; }
+    const own = p.equipment.find(e => e.key === k);
+    if (own) { if (own.dur < MAX_DUR) own.dur++; S.equipDiscard.push(k); log(`${p.name} already has ${CARD[k].name}: durability restored.`); }
+    else { p.equipment.push({ key: k, dur: MAX_DUR }); log(`${p.name} equips ${CARD[k].name}.`); }
+  }
+  function mkApi(p) {
+    return {
+      say,
+      energy: (n) => { p.energy = clamp(p.energy + n, 0, 10); UI.render(); },
+      botEnergy: () => p.energy,
+      fatigue: (n) => { n > 0 ? addFatigue(p, n, true) : reduceFatigue(p, -n); },
+      forward: async (n) => { await stepForward(p, n); },
+      back: async (n) => { await stepBack(p, n); },
+      fcard: (n) => fatigueCards(p, n), equip: () => drawEquipment(p),
+      loseDur: (n) => loseDur(p, n), repair: (n) => repairDur(p, n), repairAll: () => repairAll(p),
+      slowNext: () => { p.nextLess = true; say('Your next Movement card moves 1 space less.'); },
+      choose: async (o) => p.isBot ? (await sleep(700), o.bot) : await UI.askChoice(o),
+    };
+  }
+
+  async function rollAnim() {
+    S.dice.rolling = true; UI.sfx('dice'); UI.render(); await sleep(1000);
+    const a = 1 + rnd(6), b = 1 + rnd(6); S.dice = { a, b, rolling: false, result: a }; UI.render(); await sleep(350); return a;
+  }
+  async function getRoll(p) {
+    if (p.isBot) { await sleep(600); return await rollAnim(); }
+    return new Promise(res => { S.pending = { avoid: false }; S.pendingResolve = res; UI.render(); });
+  }
+  async function runEvent(p, ev, src) {
+    S.story = { id: uid(), who: p.name, color: p.color, title: ev.t, text: ev.x, src, result: '', roll: !!ev.roll, rollValue: null, mood: ev.mood || null, done: false };
+    log(`${p.name} drew "${ev.t}"`); UI.render(); UI.sfx('ding');
+    if (ev.mood) UI.mood(ev.mood);
+    await sleep(p.isBot ? 900 : 1300);
+    let d = null; if (ev.roll) { d = await getRoll(p); S.story.rollValue = d; UI.render(); }
+    await ev.fn(mkApi(p), d);
+    S.story.done = true; UI.render(); await sleep(p.isBot ? 500 : 800);
+  }
+  async function encounter(p) {
+    if (!S.encDeck.length) { S.encDeck = shuffle(S.encDiscard); S.encDiscard = []; }
+    const ev = S.encDeck.pop(); if (!ev) return;
+    await runEvent(p, ev, 'Encounter'); S.encDiscard.push(ev);
+  }
+
+  async function stepBack(p, n) { for (let i = 0; i < n && p.pos > 0; i++) { p.pos--; S.movingId = p.id; UI.sfx('step'); UI.render(); await sleep(230); } }
+  async function stepForward(p, n) {
+    for (let i = 0; i < n; i++) {
+      if (p.pos >= 120) break;
+      p.pos++; S.movingId = p.id; UI.sfx('step'); UI.render(); await sleep(230);
+      if (p.pos >= 120) {
+        p.stamps[11] = true; p.finished = true; S.finishOrder.push(p); if (!S.winner) S.winner = p; UI.sfx('win');
+        log(`${p.name} crosses the finish in Leeuwarden (#${S.finishOrder.length})!`);
+        const left = S.players.filter(q => !q.finished).length;
+        if (!S.cont || left === 0) { S.over = true; S.allDone = left === 0; }
+        UI.render(); return;
+      }
+      const k = CITY_AT[p.pos];
+      if (k >= 0 && !p.stamps[k]) await checkpoint(p, k);
+    }
+  }
+  async function checkpoint(p, k) {
+    p.stamps[k] = true; UI.sfx('stamp'); log(`${p.name} stamps the Stempelkaart in ${CITIES[k].n}.`);
+    S.story = { id: uid(), who: p.name, color: p.color, src: 'City checkpoint', title: `${CITIES[k].n}: stamp ${p.stamps.filter(Boolean).length}/12`, text: CITIES[k].lore, result: '', roll: false, mood: null, done: false }; UI.render();
+    let ch;
+    const damaged = p.equipment.some(e => e.dur < MAX_DUR);
+    if (p.isBot) { await sleep(700); ch = p.fatigue >= 4 ? 'rest' : p.energy <= 6 ? 'energy' : damaged ? 'gear' : p.hand.length < 3 ? 'draw' : 'energy'; }
+    else ch = await UI.askCity({ k, city: CITIES[k], player: p });
+    if (ch === 'energy') { const extra = hasGear(p, 'thermos') ? 2 : 0; p.energy = clamp(p.energy + 2 + extra, 0, 10); log(`${p.name}: +${2 + extra} Energy${extra ? ' (Thermos!)' : ''}.`); }
+    else if (ch === 'rest') { reduceFatigue(p, 2); log(`${p.name} rests: -2 Fatigue.`); }
+    else if (ch === 'draw') { drawCard(p); drawCard(p); log(`${p.name} draws 2 cards.`); }
+    else if (ch === 'gear') { if (damaged) repairDur(p, 1); else log(`${p.name} has no damaged gear to repair.`); }
+    else log(`${p.name} skips the checkpoint bonus.`);
+    const cl = { energy: 'recovers Energy', rest: 'rests (-2 Fatigue)', draw: 'draws 2 cards', gear: 'repairs / gears up', none: 'skips the bonus' };
+    S.story.result = `${p.name} ${cl[ch] || 'moves on'}.`; S.story.done = true;
+    UI.render();
+  }
+  const moveCost = (p, d) => { let c = d.energy; if (p.fatigue >= FWARN) c += 1; if (p.hand.some(x => x.key === 'exhaust')) c += 1; if (!S.turn.moved && hasGear(p, 'skates')) c -= 1; return Math.max(0, c); };
+  E.moveCost = moveCost;
+  function playable(p, card) {
+    const d = CARD[card.key];
+    if (d.kind === 'fatigue') return { ok: false, reason: d.name + ': cannot be played' };
+    if (d.kind === 'move') {
+      if (card.key === 'sprint' && p.hand.some(c => c.key === 'complete')) return { ok: false, reason: 'Complete Exhaustion: no Full Sprint' };
+      if (card.key === 'sprint' && TRACK[p.pos] && TRACK[p.pos].type === 'narrow') return { ok: false, reason: 'Narrow Passage: no Full Sprint' };
+      if (p.energy < moveCost(p, d)) return { ok: false, reason: 'Not enough Energy' };
+      return { ok: true };
+    }
+    if (d.kind === 'equipment') {
+      if (card.key === 'repair') return p.equipment.some(e => e.dur < MAX_DUR) ? { ok: true } : { ok: false, reason: 'Nothing to repair' };
+      if (p.equipment.some(e => e.key === card.key)) return { ok: false, reason: 'Already equipped' };
+    }
+    return { ok: true };
+  }
+  E.playable = playable;
+  const SPECIAL_SPACE = { easy: ['spec'], medium: ['spec'], hard: ['spec'] };
+  const SPECIAL_HINT = { easy: 'Special decks: end your turn on a Special box (★) to draw', medium: 'Special decks: end your turn on a Special box (★) to draw', hard: 'Special decks: end your turn on a Special box (★) to draw' };
+  function specialOk(p, level) {
+    if (S.specialUsed) return { ok: false, reason: 'Already drew a Special card this turn' };
+    const t = p.pos >= 120 ? 'city' : TRACK[p.pos].type;
+    if (!SPECIAL_SPACE[level].includes(t)) return { ok: false, reason: SPECIAL_HINT[level] };
+    return { ok: true };
+  }
+  const canSpecial = (p) => ['easy', 'medium', 'hard'].some(l => specialOk(p, l).ok);
+  E.specialOk = specialOk; E.canSpecial = canSpecial;
+
+  function applyNonMove(p, card) {
+    const d = CARD[card.key], i = p.hand.indexOf(card); if (i >= 0) p.hand.splice(i, 1);
+    if (card.key === 'rest') { p.energy = clamp(p.energy + 3, 0, 10); log(`${p.name} plays Rest: +3 Energy.`); }
+    else if (card.key === 'breathing') { p.energy = clamp(p.energy + 2, 0, 10); reduceFatigue(p, 1); log(`${p.name} plays Controlled Breathing: +2 Energy, -1 Fatigue.`); }
+    else if (d.perm) { p.equipment.push({ key: card.key, dur: MAX_DUR }); log(`${p.name} equips ${d.name}.`); return; }
+    else if (card.key === 'repair') { repairDur(p, 1); log(`${p.name} uses a Repair Kit.`); }
+    p.discard.push(card);
+  }
+  async function settleBonk(p) {
+    if (p.fatigue >= FMAX && !S.turn.bonk) {
+      UI.crack(); UI.sfx('crack'); log(`BONK! ${p.name} overexerts, the ice cracks! Turn over, next turn resting.`);
+      await sleep(1700);
+      for (let i = 0; i < 6; i++) dropFatigueCard(p);
+      p.fatigue = 4; p.resting = true; S.turn.bonk = true; UI.render();
+    }
+  }
+  async function landing(p) {
+    if (S.over || p.pos >= 120) return;
+    const type = TRACK[p.pos].type;
+    if (type === 'smooth') { log(`Smooth Ice! ${p.name} glides +1 space.`); await stepForward(p, 1); }
+    else if (type === 'rough') { log(`Rough Ice! ${p.name} slides back 1 space.`); UI.mood('ice'); await stepBack(p, 1); }
+    else if (type === 'cracked') { log(`Cracked Ice! ${p.name} is shaken.`); UI.mood('ice'); addFatigue(p, 1, false); }
+    else if (type === 'narrow') log(`${p.name} enters a Narrow Passage (no Full Sprint).`);
+    else if (type === 'fat') { log(`Fatigue box! ${p.name} draws a Fatigue card.`); UI.mood('ice'); fatigueCards(p, 1); }
+    else if (type === 'equip') { log(`Equipment box! ${p.name} draws an Equipment card.`); drawEquipment(p); }
+    else if (type === 'spec') log(`${p.name} stands on a Special box. End your turn here to draw a Special card.`);
+    else if (type === 'enc') await encounter(p);
+  }
+  async function play(p, card) {
+    const d = CARD[card.key]; S.selected = null; S.busy = true; UI.sfx('card');
+    try {
+      if (d.kind === 'move') {
+        const cost = moveCost(p, d); p.energy = Math.max(0, p.energy - cost);
+        let spaces = d.spaces;
+        if (p.nextLess) { spaces = Math.max(0, spaces - 1); p.nextLess = false; log('Frozen Canal: 1 space less.'); }
+        S.turn.moved = true;
+        const ex = p.hand.findIndex(c => c.key === 'exhaust'); if (ex >= 0) { p.discard.push(p.hand.splice(ex, 1)[0]); log('Exhaustion spent: this move cost +1 Energy.'); }
+        const i = p.hand.indexOf(card); if (i >= 0) p.hand.splice(i, 1); p.discard.push(card);
+        log(`${p.name} played ${d.name} (+${spaces})`);
+        if (d.fatigue) addFatigue(p, d.fatigue, false);
+        UI.render();
+        await stepForward(p, spaces);
+        if (!S.over && spaces > 0) await landing(p);
+      } else applyNonMove(p, card);
+      if (!S.over) await settleBonk(p);
+    } finally { S.busy = false; S.movingId = -1; UI.render(); }
+  }
+
+  /* ----- bot ----- */
+  function botPick(p) {
+    let best = null, bs = -1e9;
+    for (const c of p.hand) {
+      if (!playable(p, c).ok) continue;
+      const d = CARD[c.key]; let s = -1e9;
+      if (d.kind === 'move') {
+        const cost = moveCost(p, d), left = p.energy - cost;
+        if (cost > 0 && left < (p.pos > 100 ? 0 : 2)) continue;
+        s = d.spaces * 10 - cost * 3 - (d.fatigue ? 10 + p.fatigue * 3 : 0) + (cost === 0 ? 4 : 0);
+      } else if (c.key === 'rest') s = p.energy <= 5 ? 36 : -1e9;
+      else if (c.key === 'breathing') s = (p.energy <= 7 || p.fatigue > 0) ? 30 + p.fatigue * 8 : -1e9;
+      else if (d.kind === 'equipment') s = c.key === 'repair' ? 20 : 45;
+      if (s > bs) { bs = s; best = c; }
+    }
+    return bs > 0 ? best : null;
+  }
+  async function botTurn(p) {
+    const botSpecial = async (chance) => {
+      const ok = ['easy', 'medium', 'hard'].filter(l => specialOk(p, l).ok);
+      if (!ok.length || S.over || p.finished || S.turn.bonk || Math.random() > chance) return;
+      await sleep(600);
+      const lv = (p.energy <= 4 || p.fatigue >= 6) ? 'easy' : (p.energy >= 7 && p.fatigue <= 3) ? 'hard' : 'medium';
+      await special(p, lv); await settleBonk(p);
+    };
+    for (let g = 0; g < 14 && !S.over && !p.finished && !S.turn.bonk; g++) {
+      await sleep(750);
+      const c = botPick(p); if (!c) break;
+      await play(p, c);
+    }
+    await botSpecial(0.7);
+  }
+  async function special(p, level) {
+    S.specialUsed = true; S.busy = true; UI.render();
+    try {
+      const pile = S.sp[level];
+      if (!pile.deck.length) { pile.deck = shuffle(pile.disc); pile.disc = []; }
+      const ev = pile.deck.pop();
+      if (ev) { await runEvent(p, ev, level.toUpperCase() + ' Special'); pile.disc.push(ev); }
+    } finally { S.busy = false; UI.render(); }
+  }
+
+  /* ----- turn loop ----- */
+  async function takeTurn(p) {
+    S.turn = { moved: false, thermal: false, bonk: false }; S.specialUsed = false; S.selected = null; S.tid++;
+    S.story = null; UI.render();
+    if (p.resting) {
+      p.resting = false; S.story = { id: uid(), who: p.name, color: p.color, src: 'Rest', title: 'Resting', text: `${p.name} catches their breath after overexertion.`, result: 'Movement skipped this turn.', done: true };
+      log(`${p.name} is resting and skips movement.`); await sleep(p.isBot ? 1000 : 1700); return;
+    }
+    for (let t = 0; p.hand.length < 5 && t < 14; t++) { const c = drawCard(p); if (!c) break; UI.sfx('card'); UI.render(); await sleep(110); }
+    log(`${p.name} draws up to 5 cards.`);
+    if (p.isBot) await botTurn(p);
+    else { S.humanActive = true; UI.render(); E.checkAuto(); await new Promise(res => { S.turnResolve = res; }); S.humanActive = false; }
+    for (let i = p.hand.length - 1; i >= 0; i--) if (p.hand[i].key === 'heavy' || p.hand[i].key === 'complete') p.discard.push(p.hand.splice(i, 1)[0]);
+  }
+  function advance() {
+    S.cur = (S.cur + 1) % S.players.length;
+    if (S.cur === 0) { S.round++; S.minutes += 20; if (S.minutes >= 1440) { S.over = true; S.timeUp = true; log('Midnight! The race is over.'); } }
+  }
+  async function loop(resume) {
+    if (!resume) log('The race begins at dawn in Leeuwarden. Good luck, skaters!');
+    while (!S.over) {
+      const p = cur();
+      if (!p.finished) { await takeTurn(p); if (S.over) break; }
+      advance(); if (S.over) break;
+      UI.render(); await sleep(p.finished ? 30 : 250);
+    }
+    UI.render();
+  }
+  E.continueRace = () => {
+    if (!S.over || S.allDone || S.timeUp || !S.winner) return;
+    S.cont = true; S.over = false; log('The race goes on until everyone has finished.'); UI.render();
+    loop(true).catch(e => { if (e !== ABORT) console.error(e); });
+  };
+  E.start = () => { loop().catch(e => { if (e !== ABORT) console.error(e); }); };
+
+  /* ----- human API ----- */
+  const humanTurn = () => !S.over && !cur().isBot && S.humanActive;
+  E.checkAuto = () => {
+    if (!humanTurn() || S.busy || S.pending) return;
+    const p = cur(); const any = p.hand.some(c => playable(p, c).ok);
+    if (!any && !canSpecial(p)) { const tid = S.tid; setTimeout(() => { if (!E.dead && S.tid === tid && humanTurn() && !S.busy && !S.pending) { log(`${p.name} has no playable cards: turn ends.`); E.endTurn(true); } }, 1400); }
+  };
+  E.endTurn = (force) => { if (!force && (S.busy || S.pending)) return; if (S.turnResolve) { const r = S.turnResolve; S.turnResolve = null; r(); } };
+  const after = () => { if (S.over || S.turn.bonk || cur().finished) E.endTurn(true); else E.checkAuto(); };
+  E.select = (c) => { S.selected = S.selected === c.uid ? null : c.uid; UI.render(); };
+  E.playCard = async (card) => {
+    const p = cur(); if (!humanTurn()) return;
+    if (S.busy || S.pending || !playable(p, card).ok) return;
+    await play(p, card); after();
+  };
+  E.drawSpecial = async (level) => {
+    const p = cur(); if (!humanTurn() || S.busy || S.pending || !specialOk(p, level).ok) return;
+    await special(p, level); await settleBonk(p); UI.render(); E.endTurn(true);
+  };
+  E.rollDice = async () => {
+    if (S.dice.rolling) return;
+    if (S.pending) { const d = await rollAnim(); const r = S.pendingResolve; S.pending = null; S.pendingResolve = null; r(d); }
+    else if (!S.busy) { const d = await rollAnim(); log(`Practice roll: ${d}.`); }
+  };
+  return E;
+}
+const COLORS = ['#e63946', '#2f6fe4', '#2fa85a', '#f28c28', '#f2c230', '#8b5cf6'];
+const DEFAULT_CFG = { gear: false, deck: 'quick', players: [{ name: 'Thu', bot: false }, { name: 'Szaffi', bot: true }, { name: 'Sjoerd', bot: true }, { name: 'Anke', bot: true }] };
+
+/* ============ UI COMPONENTS ============ */
+function FrisianFlag({ className = 'w-10 h-7' }) {
+  return (
+    <svg viewBox="0 0 40 28" className={className}>
+      <defs><clipPath id="ff"><rect width="40" height="28" rx="3" /></clipPath></defs>
+      <g clipPath="url(#ff)"><rect width="40" height="28" fill="#fff" />
+        {[-12, 0, 12, 24].map(o => <polygon key={o} points={`${o},28 ${o + 8},28 ${o + 36},0 ${o + 28},0`} fill="#21468B" />)}
+        {[[12, 9], [22, 7], [30, 13], [18, 17], [28, 21], [8, 20], [34, 5]].map(([x, y], i) => <text key={i} x={x} y={y + 3} fontSize="8" fill="#C8102E" textAnchor="middle">♥</text>)}
+      </g>
+    </svg>
+  );
+}
+
+function TopNavBar({ S, soundOn, onRules, onSound, onSettings, onReset }) {
+  const p = S.players[S.cur];
+  const btn = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#2a4560] hover:bg-[#35587a] border border-white/10 text-[11px] font-bold tracking-wide transition';
+  return (
+    <header className="relative z-40 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 bg-gradient-to-b from-[#1E3246] to-[#152433] border-b border-white/10 lg:h-14 shrink-0">
+      <div className="flex items-center gap-2.5 min-w-0">
+        <FrisianFlag />
+        <div className="leading-tight"><div className="text-[13px] sm:text-[15px] font-extrabold tracking-wider">IT GIET OAN!</div><div className="text-[10px] sm:text-[11px] tracking-[.2em] text-sky-200/70 font-semibold">THE TOUR FROM HOME</div></div>
+      </div>
+      <div className="order-3 w-full lg:order-none lg:w-auto lg:absolute lg:left-1/2 lg:-translate-x-1/2 flex justify-center">
+        <div className="px-4 py-1.5 rounded-full bg-[#152433] border border-white/15 text-[11px] sm:text-xs font-bold tracking-wide shadow-inner whitespace-nowrap overflow-hidden text-ellipsis max-w-full">
+          TURN {S.round} <span className="text-sky-300/50 mx-1">•</span> <span style={{ color: p.color }}>{p.name.toUpperCase()}'S TURN</span> <span className="text-sky-300/50 mx-1">•</span> {fmtTime(S.minutes)} <span className="text-sky-200/70 font-semibold">({untilMidnight(S.minutes)} to Midnight)</span>
+        </div>
+      </div>
+      <div className="ml-auto flex items-center gap-1.5">
+        <button className={btn} onClick={onRules}>📖 <span className="hidden md:inline">RULE BOOK</span></button>
+        <button className={btn} onClick={onSound} aria-label="Toggle audio">{soundOn ? '🔊' : '🔇'}</button>
+        <button className={btn} onClick={onSettings}>⚙️ <span className="hidden md:inline">SETTINGS</span></button>
+        <button className={btn} onClick={onReset}>↻ <span className="hidden md:inline">RESET</span></button>
+      </div>
+    </header>
+  );
+}
+
+const Windmill = ({ x, y, s = 1, o = 1 }) => (
+  <g transform={`translate(${x},${y}) scale(${s})`} opacity={o}>
+    <path d="M-5,10 L-3,-4 L3,-4 L5,10 Z" fill="#b5493a" stroke="#6e2b22" strokeWidth=".7" />
+    <path d="M-4,-4 L0,-9 L4,-4 Z" fill="#4a3b32" />
+    <g className="spinblade">
+      <path d="M0,-5 L-2,-17 L2,-17 Z M0,-5 L-2,7 L2,7 Z M0,-5 L-17,-7 L-17,-3 Z M0,-5 L17,-7 L17,-3 Z" fill="#fff" stroke="#6e5a4a" strokeWidth=".6" />
+    </g>
+  </g>
+);
+
+const MapBackdrop = React.memo(function MapBackdrop() {
+  const r = useMemo(() => { const g = mulberry(5); const trees = [], cracks = [], skaters = []; for (let i = 0; i < 60; i++) trees.push([260 + g() * 740, 120 + g() * 480]); for (let i = 0; i < 70; i++) cracks.push([g() * 1000, g() * 620, g() * 26 - 13, g() * 10 - 5]); for (let i = 0; i < 16; i++) skaters.push([200 + g() * 780, 140 + g() * 460]); return { trees, cracks, skaters }; }, []);
+  const land = 'M190,205 C200,120 300,88 420,78 C560,60 720,42 860,66 C960,88 1000,200 1000,320 L1000,620 L92,620 C80,560 100,520 112,482 C100,432 120,382 140,342 C160,292 170,242 190,205 Z';
+  return (
+    <g>
+      <defs>
+        <linearGradient id="gw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8fb9d9" /><stop offset="1" stopColor="#c3dcee" /></linearGradient>
+        <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f7fbff" /><stop offset="1" stopColor="#dbe9f4" /></linearGradient>
+      </defs>
+      <rect width="1000" height="620" fill="url(#gw)" />
+      {r.cracks.map((c, i) => <line key={i} x1={c[0]} y1={c[1]} x2={c[0] + c[2]} y2={c[1] + c[3]} stroke="#fff" strokeOpacity=".35" strokeWidth="1" />)}
+      {[[330, 22, 90, 10], [470, 30, 60, 8], [610, 24, 80, 9], [730, 30, 50, 7]].map((e, i) => <ellipse key={i} cx={e[0]} cy={e[1]} rx={e[2]} ry={e[3]} fill="#eef6fc" stroke="#a9cbe5" />)}
+      <path d={land} fill="url(#gl)" stroke="#a9cbe5" strokeWidth="3" />
+      {[[360, 545, 62, 26], [480, 556, 38, 17], [660, 520, 74, 34], [790, 430, 48, 22], [665, 330, 44, 20], [395, 430, 30, 15], [880, 560, 50, 22]].map((l, i) => <g key={i}><ellipse cx={l[0]} cy={l[1]} rx={l[2]} ry={l[3]} fill="#a8cde8" stroke="#d6eaf8" strokeWidth="2" /><ellipse cx={l[0] - l[2] * .2} cy={l[1] - l[3] * .2} rx={l[2] * .5} ry={l[3] * .3} fill="#fff" opacity=".35" /></g>)}
+      {['M250,260 C320,250 380,270 450,250', 'M420,520 C500,510 560,540 640,500', 'M700,260 C760,300 860,290 940,330', 'M300,440 C350,470 400,470 440,440', 'M580,420 C640,400 700,430 760,390'].map((d, i) => <path key={i} d={d} fill="none" stroke="#b6d7ee" strokeWidth="3" strokeLinecap="round" />)}
+      {r.trees.map((t, i) => <path key={i} d={`M${t[0]},${t[1]} l-3,7 h6 z`} fill="#6c8aa0" opacity=".45" />)}
+      {r.skaters.map((s, i) => <g key={i} opacity=".55"><circle cx={s[0]} cy={s[1] - 4} r="1.7" fill="#c0392b" /><line x1={s[0]} y1={s[1] - 3} x2={s[0]} y2={s[1] + 2} stroke="#34495e" strokeWidth="1.5" /></g>)}
+      <Windmill x={290} y={445} s={.9} o={.9} /><Windmill x={430} y={238} s={.8} o={.85} /><Windmill x={880} y={290} s={.8} o={.8} /><Windmill x={120} y={330} s={.7} o={.7} />
+      <text x="60" y="130" fontSize="17" fontStyle="italic" fill="#fff" opacity=".6">Waddenzee</text>
+      <text x="22" y="350" fontSize="15" fontStyle="italic" fill="#fff" opacity=".6" transform="rotate(-90 22 350)">IJsselmeer</text>
+    </g>
+  );
+});
+
+const CityIcon = ({ c }) => c.ic === 'WM' ? <Windmill x={0} y={-4} s={1.1} /> : <text y="-9" textAnchor="middle" fontSize="23" style={{ filter: 'drop-shadow(0 2px 2px rgba(0,0,0,.35))' }}>{c.ic}</text>;
+
+const ribbonD = 'M' + DENSE.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + ' Z';
+
+function FrieslandWindingBoard({ S, hover, setHover, vp }) {
+  const groups = {};
+  S.players.forEach(p => { const k = Math.min(p.pos, 119) === p.pos ? p.pos : 0; (groups[k] = groups[k] || []).push(p); });
+  const tipFor = (i) => {
+    const t = TRACK[i], tp = TYPE[t.type]; let lines;
+    if (t.type === 'city') { const c = CITIES[t.city]; lines = [`${c.n}  •  km ${t.km}`, ...wrap(c.lore, 38)]; }
+    else lines = [`Space ${i + 1}/120  •  ${tp.label}`, tp.eff, `km ${t.km} of ${TOTAL_KM}  •  ${CITIES[t.leg].n} → ${CITIES[(t.leg + 1) % 11].n}`];
+    return lines;
+  };
+  const hv = hover != null ? TRACK[hover] : null;
+  return (
+    <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 w-full h-full" onClick={() => setHover(null)}>
+      <MapBackdrop />
+      <path d={ribbonD} fill="none" stroke="#6f9fc9" strokeOpacity=".4" strokeWidth="21" strokeLinejoin="round" />
+      <path d={ribbonD} fill="none" stroke="#f1f9ff" strokeOpacity=".75" strokeWidth="17" strokeLinejoin="round" />
+      {TRACK.map((t, i) => t.type === 'city' ? null : (
+        <g key={i} transform={`translate(${t.x},${t.y}) rotate(${t.ang})`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onClick={(e) => { e.stopPropagation(); setHover(i); }} style={{ cursor: 'pointer' }}>
+          <circle r="14" fill="transparent" />
+          <rect x="-9.5" y="-8" width="19" height="16" rx="3.5" fill={TYPE[t.type].fill} stroke={t.type === 'spec' ? '#e0a800' : '#2f5f8a'} strokeWidth={t.type === 'spec' ? 2.6 : 1.3} />
+          <g transform={`rotate(${-t.ang})`} textAnchor="middle" fill="#1d3a55" fontWeight="800">
+            {TYPE[t.type].sym ? (<><text y="0.5" fontSize={t.type === 'cracked' || t.type === 'narrow' ? 8.5 : 7.5}>{TYPE[t.type].sym}</text><text y="6.4" fontSize="5.2" opacity=".75">{i + 1}</text></>) : <text y="2.6" fontSize="7">{i + 1}</text>}
+          </g>
+        </g>
+      ))}
+      {CITIES.map((c, k) => {
+        const idx = TRACK.findIndex(t => t.city === k); const w = c.n.length * 5.6 + 14;
+        return (
+          <g key={c.n} transform={`translate(${c.x},${c.y})`} onMouseEnter={() => setHover(idx)} onMouseLeave={() => setHover(null)} onClick={(e) => { e.stopPropagation(); setHover(idx); }} style={{ cursor: 'pointer' }}>
+            <circle r="13" fill="transparent" />
+            <circle r="11" fill="#fff" stroke={vp && vp.stamps[k] ? '#1f9d55' : '#C8102E'} strokeWidth="3.5" />
+            {vp && vp.stamps[k] ? <text y="3.6" textAnchor="middle" fontSize="11" fontWeight="900" fill="#1f9d55">✓</text> : <text y="2.8" textAnchor="middle" fontSize="7.5" fontWeight="900" fill="#C8102E">{idx + 1}</text>}
+            <g transform="translate(0,-18)"><CityIcon c={c} /></g>
+            {k === 0 && <text x="20" y="-14" fontSize="18">🏁</text>}
+            <rect x={-w / 2} y="14" width={w} height="14" rx="3" fill="#C8102E" stroke="#fff" strokeWidth="1" />
+            <text y="24.3" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#fff" letterSpacing=".4">{c.n.toUpperCase()}</text>
+            {c.tag && <text y="38" textAnchor="middle" fontSize="8" fontWeight="700" fill="#27415a">{c.tag}</text>}
+          </g>
+        );
+      })}
+      {S.players.map((p, i) => {
+        const same = groups[p.pos] || [p], n = same.length, j = same.indexOf(p);
+        const t = TRACK[p.pos >= 120 ? 0 : p.pos]; const a = (j / n) * Math.PI * 2, rr = n > 1 ? 6 : 0;
+        const x = t.x + Math.cos(a) * rr, y = t.y + Math.sin(a) * rr;
+        const active = i === S.cur && !S.over;
+        return (
+          <g key={p.id} style={{ transform: `translate(${x}px,${y}px)`, transition: 'transform .22s ease-in-out', pointerEvents: 'none' }}>
+            {active && <circle r="11" fill="none" stroke="#ffd34d" strokeWidth="2" className="ringpulse" />}
+            <ellipse cy="2" rx="6.5" ry="2.6" fill="rgba(0,0,0,.28)" />
+            <g key={p.pos} className={S.movingId === p.id ? 'hop' : ''}>
+              <path d="M-4.5,1 Q-5.5,-6 0,-7.5 Q5.5,-6 4.5,1 Z" fill={p.color} stroke="#fff" strokeWidth="1" />
+              <circle cy="-10.5" r="3.8" fill={p.color} stroke="#fff" strokeWidth="1" />
+            </g>
+          </g>
+        );
+      })}
+      {hv && (() => { const lines = tipFor(hover); const w = Math.max(...lines.map(l => l.length)) * 5.2 + 16, h = lines.length * 12 + 10; const tx = clamp(hv.x - w / 2, 4, 996 - w), ty = hv.y - h - 26 < 4 ? hv.y + 30 : hv.y - h - 26; return (<g style={{ pointerEvents: 'none' }}><rect x={tx} y={ty} width={w} height={h} rx="6" fill="#152433" fillOpacity=".95" stroke="#6fb4e8" /><text>{lines.map((l, i) => <tspan key={i} x={tx + 8} y={ty + 15 + i * 12} fontSize="9" fontWeight={i === 0 ? 800 : 500} fill={i === 0 ? '#ffd34d' : '#e6f2fc'}>{l}</tspan>)}</text></g>); })()}
+    </svg>
+  );
+}
+function wrap(s, n) { const w = s.split(' '), out = []; let l = ''; w.forEach(x => { if ((l + ' ' + x).trim().length > n) { out.push(l); l = x; } else l = (l + ' ' + x).trim(); }); if (l) out.push(l); return out; }
+
+const FLAKES = (() => { const g = mulberry(3); return Array.from({ length: 38 }, () => ({ l: g() * 100, s: 2 + g() * 3, d: 7 + g() * 9, de: -g() * 14, o: .4 + g() * .5 })); })();
+const GUSTS = (() => { const g = mulberry(9); return Array.from({ length: 18 }, () => ({ t: g() * 95, w: 120 + g() * 220, d: .9 + g() * 1.2, de: g() * 1.6 })); })();
+const RAIN = (() => { const g = mulberry(21); return Array.from({ length: 46 }, () => ({ l: g() * 110 - 5, d: .5 + g() * .5, de: g() * 1.2, h: 22 + g() * 28 })); })();
+const EMBERS = (() => { const g = mulberry(33); return Array.from({ length: 26 }, () => ({ l: g() * 100, s: 3 + g() * 5, d: 3 + g() * 4, de: g() * 4 })); })();
+const BLIZ = (() => { const g = mulberry(44); return Array.from({ length: 70 }, () => ({ l: g() * 100, s: 3 + g() * 5, d: 2.4 + g() * 3, de: -g() * 5, o: .55 + g() * .4 })); })();
+const MOOD_LABEL = { wind: '🌧️💨 GALE: RAIN & WIND', blizzard: '❄️ BLIZZARD', warm: '☕ WARM STOP', ice: '🧊 ICE HAZARD' };
+function WeatherStoryOverlay({ mood }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden z-10">
+      {FLAKES.map((f, i) => <span key={i} className={mood === 'wind' ? 'flake flake-wind' : 'flake'} style={{ left: f.l + '%', width: f.s, height: f.s, opacity: f.o, animationDuration: (mood === 'wind' ? f.d / 3 : f.d) + 's', animationDelay: f.de + 's' }} />)}
+      {mood === 'wind' && <div className="absolute inset-0 bg-slate-700/15" />}
+      {mood === 'wind' && RAIN.map((r, i) => <span key={'r' + i} className="rain" style={{ left: r.l + '%', height: r.h, animationDuration: r.d + 's', animationDelay: r.de + 's' }} />)}
+      {mood === 'wind' && GUSTS.map((g, i) => <span key={i} className="gust" style={{ top: g.t + '%', width: g.w, animationDuration: g.d + 's', animationDelay: g.de + 's' }} />)}
+      {mood === 'blizzard' && <><div className="absolute inset-0 bg-white/20" /><div className="frostvig absolute inset-0" />{BLIZ.map((f, i) => <span key={'b' + i} className="flake swirl" style={{ left: f.l + '%', width: f.s, height: f.s, opacity: f.o, animationDuration: f.d + 's', animationDelay: f.de + 's' }} />)}</>}
+      {mood === 'warm' && <><div className="absolute inset-0 warmglow" />{EMBERS.map((e, i) => <span key={'e' + i} className="ember" style={{ left: e.l + '%', width: e.s, height: e.s, animationDuration: e.d + 's', animationDelay: e.de + 's' }} />)}</>}
+      {mood === 'ice' && <><div className="absolute inset-0 frostflash" /><svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full frostflash"><g stroke="#e8f6ff" strokeWidth=".35" fill="none" strokeLinecap="round" opacity=".9"><path d="M50,48 L38,30 L42,14 M50,48 L66,36 L82,40 M50,48 L58,68 L46,84 M50,48 L32,60 L16,56" /></g></svg></>}
+      {mood && <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#152433]/85 text-[11px] font-bold tracking-widest text-sky-100 border border-white/15">{MOOD_LABEL[mood]}</div>}
+    </div>
+  );
+}
+function StorySpotlightModal({ story, onClose }) {
+  const hasRoll = story.roll, rv = story.rollValue;
+  const neg = rv != null && rv <= 3;
+  return (
+    <div className="absolute top-2 right-2 left-[172px] lg:left-1/2 lg:right-auto lg:-translate-x-1/2 lg:w-[520px] z-40">
+      <M.div key={story.id} initial={{ opacity: 0, y: -14, scale: .96 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: .25 }} className="rounded-2xl bg-[#152433]/95 shadow-2xl border-2 p-3 backdrop-blur" style={{ borderColor: story.color || '#6fb4e8' }}>
+        <div className="flex items-center gap-2 text-[10px] font-extrabold tracking-wider">
+          <span className="px-2 py-0.5 rounded-full text-[#152433]" style={{ background: story.color || '#6fb4e8' }}>{(story.who || '').toUpperCase()}</span>
+          <span className="text-amber-300">{story.src ? story.src.toUpperCase() : 'STORY'}</span>
+          <button onClick={onClose} className="ml-auto text-slate-300 hover:text-white text-sm px-1" aria-label="Close story">✕</button>
+        </div>
+        <div className="mt-1 text-lg sm:text-xl font-extrabold leading-tight">{story.title}</div>
+        <div className="text-[12.5px] text-slate-200 leading-snug mt-0.5">{story.text}</div>
+        {hasRoll && (
+          <div className="mt-2 flex items-center gap-2">
+            <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-2xl font-black ${rv == null ? 'bg-slate-700 text-slate-400 pulse-btn' : neg ? 'bg-red-600 text-white' : 'bg-emerald-500 text-white'}`}>{rv == null ? '?' : rv}</div>
+            <div className="flex-1 grid grid-cols-2 gap-1.5 text-[10px] font-extrabold tracking-wide">
+              <div className={`rounded-md px-2 py-1 text-center border ${rv != null && neg ? 'bg-red-600/80 border-red-300' : 'bg-red-900/30 border-red-400/30 text-red-200'}`}>1-3 NEGATIVE</div>
+              <div className={`rounded-md px-2 py-1 text-center border ${rv != null && !neg ? 'bg-emerald-600/80 border-emerald-300' : 'bg-emerald-900/30 border-emerald-400/30 text-emerald-200'}`}>4-6 POSITIVE</div>
+            </div>
+          </div>
+        )}
+        {hasRoll && rv == null && !story.done && <div className="mt-1 text-[11px] text-amber-300 font-semibold">{story.who} must roll the die (1d6)…</div>}
+        {story.result && <div className="mt-1.5 text-[12.5px] font-bold text-emerald-300 leading-snug">{story.result}</div>}
+      </M.div>
+    </div>
+  );
+}
+function CardBack({ label, icon, from, to, border, count, onClick, disabled, note, passive, ready, hint }) {
+  const Tag = passive ? 'div' : 'button';
+  const btnProps = passive ? {} : { disabled, onClick };
+  return (
+    <div className="flex flex-col items-center gap-0.5">
+      <Tag {...btnProps} title={note} className={`relative rounded-lg overflow-hidden transition-transform h-[104px] lg:h-[92px] ${passive ? 'pointer-events-none select-none' : disabled ? 'opacity-45 cursor-not-allowed grayscale-[.4]' : 'hover:-translate-y-1.5 hover:rotate-1 cursor-pointer deckglow ready-glow'}`} style={{ aspectRatio: '0.72', background: `linear-gradient(160deg,${from},${to})`, border: `3px solid ${border}`, boxShadow: '0 6px 14px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.35)' }}>
+        <div className="absolute inset-0 flex items-center justify-center text-4xl lg:text-3xl drop-shadow">{icon}</div>
+        {count != null && <span className="absolute -top-0.5 -right-0.5 min-w-[22px] h-[22px] px-1 rounded-full bg-[#152433] border border-white/30 text-[11px] font-extrabold flex items-center justify-center">{count}</span>}
+      </Tag>
+      <div className="text-[9px] sm:text-[10px] font-extrabold tracking-wider text-sky-100 text-center leading-[1.1] max-w-[84px]">{label}</div>
+      {hint && <div className={`text-[8px] font-semibold leading-none ${ready ? 'text-amber-300' : 'text-slate-300/80'}`}>{hint}</div>}
+    </div>
+  );
+}
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const Die = ({ v, rolling, c1, c2 }) => (
+  <div className={`relative w-11 h-11 rounded-xl grid grid-cols-3 grid-rows-3 p-1.5 ${rolling ? 'die-roll' : ''}`} style={{ background: `linear-gradient(145deg,${c1},${c2})`, boxShadow: '0 5px 8px rgba(0,0,0,.45), inset 0 2px 3px rgba(255,255,255,.55), inset 0 -3px 4px rgba(0,0,0,.25)' }}>
+    {Array.from({ length: 9 }, (_, i) => <span key={i} className="flex items-center justify-center">{(PIPS[v] || []).includes(i) && <span className="w-2 h-2 rounded-full bg-white shadow-[inset_0_-1px_2px_rgba(0,0,0,.4)]" />}</span>)}
+  </div>
+);
+function DiceRollerBox({ S, onRoll }) {
+  const human = !S.players[S.cur].isBot && !S.over, pend = !!S.pending, can = !S.dice.rolling && ((human && pend) || (!S.busy && !S.pending && human));
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div className="rounded-xl bg-[#1E3246]/95 border border-white/15 px-2.5 py-2 flex flex-col items-center gap-1.5 shadow-xl w-full">
+        <div className="text-[10px] font-extrabold tracking-wider text-sky-100">1D6 DICE ROLL</div>
+        <div className="flex gap-2"><Die v={S.dice.a} rolling={S.dice.rolling} c1="#4f8ef0" c2="#1d4ea8" /><Die v={S.dice.b} rolling={S.dice.rolling} c1="#f1b768" c2="#c47f25" /></div>
+        <button disabled={!can} onClick={onRoll} className={`px-2.5 py-1 rounded-md text-[10px] font-extrabold tracking-wide border ${can ? 'bg-[#3c617f] border-sky-300/60 hover:bg-[#4a7499]' : 'bg-[#2a3d50] border-white/10 text-slate-400'} ${pend && can ? 'pulse-btn' : ''}`}>ROLL DICE (1d6)</button>
+        {S.dice.result != null && !S.dice.rolling && <div className="text-[10px] text-amber-200 font-bold -mt-0.5">Last roll: {S.dice.result}</div>}
+      </div>
+    </div>
+  );
+}
+function BoardDeckCluster({ S, onSpecial, owner }) {
+  const p = S.players[S.cur];
+  const human = !S.players[S.cur].isBot && !S.over && S.humanActive;
+  const chk = (l) => human && !S.busy && !S.pending ? S.specialOk(p, l) : { ok: false, reason: S.specialUsed ? 'Already drew a Special card this turn' : 'Not available right now' };
+  const E1 = chk('easy'), M1 = chk('medium'), H1 = chk('hard');
+  return (
+    <div className="relative lg:absolute lg:right-3 lg:top-[10%] z-20 flex flex-col items-center gap-2 p-3 lg:p-0">
+      <div className="grid grid-cols-3 gap-x-2.5 gap-y-2 items-start">
+        <CardBack label="EASY SPECIAL" hint="Low risk" count={S.sp.easy.deck.length} ready={E1.ok} icon="🏮" from="#7fbbe6" to="#2f6ea8" border="#bfe1f8" disabled={!E1.ok} onClick={() => onSpecial('easy')} note={E1.ok ? 'Draw an Easy Special card' : E1.reason} />
+        <CardBack label="MEDIUM SPECIAL" hint="Balanced" count={S.sp.medium.deck.length} ready={M1.ok} icon="🌬️" from="#f2b24c" to="#c9781d" border="#ffd99a" disabled={!M1.ok} onClick={() => onSpecial('medium')} note={M1.ok ? 'Draw a Medium Special card' : M1.reason} />
+        <CardBack label="HARD SPECIAL" hint="High stakes" count={S.sp.hard.deck.length} ready={H1.ok} icon="🌨️" from="#b3243a" to="#6a0f23" border="#f19aa8" disabled={!H1.ok} onClick={() => onSpecial('hard')} note={H1.ok ? 'Draw a Hard Special card' : H1.reason} />
+        <CardBack label="FATIGUE DECK" icon="🥾" from="#5b3f7a" to="#2b1d40" border="#b79ad6" count={S.fatigueDeck.length} passive note="Shared Fatigue deck: drawn on pink boxes, or when an event or card says so" />
+        <CardBack label="ENCOUNTER DECK" icon="❓" from="#f3c64f" to="#b8860b" border="#ffe08a" count={S.encDeck.length} passive note="Shared Encounter deck: drawn on yellow boxes, or when an event or card says so" />
+        <CardBack label="EQUIPMENT DECK" icon="🎒" from="#5cc98a" to="#1f7a4a" border="#a8efc6" count={S.equipDeck.length} passive note="Shared Equipment deck: drawn on green boxes, or when an event or card says so" />
+        <div className="col-span-3"><ActiveEquipmentTray player={S.players[owner]} /></div>
+      </div>
+    </div>
+  );
+}
+function ActiveEquipmentTray({ player }) {
+  return (
+    <div className="rounded-lg bg-[#1E3246]/95 border border-white/15 px-3 py-2 w-full h-full shadow-xl">
+      <div className="text-[10px] font-extrabold tracking-wider text-sky-100 mb-1">ACTIVE EQUIPMENT</div>
+      {player.equipment.length === 0 && <div className="text-[10px] text-slate-400 italic">No gear yet. Use Gear Up in a city.</div>}
+      {player.equipment.map((e, i) => (
+        <div key={i} className="flex items-center gap-2 text-[11px] bg-white/5 rounded px-2 py-1 mb-1 last:mb-0">
+          <span>{CARD[e.key].art}</span><span className="flex-1">{CARD[e.key].name}</span>
+          <span className="flex gap-0.5" title={`Durability ${e.dur}/${MAX_DUR}`}>{Array.from({ length: MAX_DUR }, (_, i) => <span key={i} className={`w-2 h-2 rounded-full ${i < e.dur ? (e.dur < MAX_DUR ? 'bg-amber-400' : 'bg-emerald-400 shadow-[0_0_6px_#34d399]') : 'bg-slate-600'}`} />)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ActionLogPanel({ S, open, setOpen }) {
+  const items = S.log.slice(0, 5).reverse();
+  return (
+    <div className="relative lg:absolute lg:left-3 lg:bottom-3 z-20 mx-3 my-2 lg:m-0 w-auto lg:w-[220px]">
+      {open ? (
+        <div className="rounded-lg bg-[#1E3246]/95 border border-white/15 shadow-xl">
+          <div className="flex items-center justify-between px-3 py-1.5 border-b border-white/10"><span className="text-[10px] font-extrabold tracking-wider">ACTION LOG</span><button onClick={() => setOpen(false)} className="text-slate-300 hover:text-white text-xs">✕</button></div>
+          <ul className="px-3 py-2 space-y-1 text-[11px] text-slate-200 min-h-[92px]">
+            {items.map(l => <li key={l.id} className="flex gap-1.5 leading-snug logline"><span className="text-sky-300">•</span><span>{l.t}</span></li>)}
+          </ul>
+        </div>
+      ) : <button onClick={() => setOpen(true)} className="px-3 py-1.5 rounded-lg bg-[#1E3246]/95 border border-white/15 text-[10px] font-extrabold tracking-wider">ACTION LOG ▸</button>}
+    </div>
+  );
+}
+
+function GameCard({ card, disabled, reason, selected, onClick, style, extra, plain }) {
+  const d = CARD[card.key], [c1, c2] = KIND_TINT[d.kind];
+  const cost = d.kind === 'move' && extra != null ? extra : null;
+  return (
+    <button onClick={onClick} title={disabled ? reason : d.name} style={style} className={`${plain ? '' : 'hand-card'} pointer-events-auto ${selected ? 'sel' : ''} ${disabled ? 'dis' : ''} relative shrink-0 w-[92px] h-[130px] lg:w-[104px] lg:h-[146px] rounded-xl text-left overflow-hidden bg-white border-[3px] border-[#5d9bd0]`}>
+      <div className="absolute inset-x-0 top-0 h-[38px] px-1.5 pt-1 text-[10px] font-extrabold leading-tight text-[#1b3b5a] bg-white/90 z-10">{d.name}</div>
+      <div className="absolute inset-x-0 top-[34px] bottom-[34px] flex items-center justify-center text-[38px]" style={{ background: `linear-gradient(180deg,${c1},${c2})` }}>
+        <span className="drop-shadow-lg">{d.art}</span>
+        <div className="absolute bottom-0 inset-x-0 h-4 bg-white/80" style={{ clipPath: 'polygon(0 80%,25% 40%,50% 70%,75% 30%,100% 65%,100% 100%,0 100%)' }} />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 h-[36px] bg-white px-1.5 py-1 text-[9.5px] font-bold text-[#27415a] leading-tight flex items-center">{d.txt}</div>
+      {cost != null && <span className="absolute top-[40px] left-1 z-10 text-[10px] font-extrabold bg-[#152433]/85 text-cyan-300 rounded-full px-1.5 py-0.5">⚡{cost}</span>}
+      {d.kind === 'equipment' && d.perm && <span className="absolute top-[40px] right-1 z-10 text-[8px] font-extrabold bg-amber-400 text-[#4b3000] rounded px-1">PERM</span>}
+    </button>
+  );
+}
+function ResponsiveCardHand({ S, owner, onClick, showEnd, canEnd, onEnd }) {
+  const p = S.players[owner], mine = S.cur === owner && !S.over && !p.isBot && S.humanActive;
+  const n = p.hand.length;
+  return (
+    <div className="fixed bottom-0 inset-x-0 z-30 lg:pointer-events-none lg:absolute lg:inset-x-auto lg:left-[48%] lg:-translate-x-1/2 lg:bottom-2 flex flex-col items-center justify-end bg-gradient-to-t from-[#152433] via-[#152433]/90 to-transparent lg:bg-none pt-2 pb-2 lg:pb-0">
+      <div className="max-w-full overflow-x-auto overflow-y-hidden lg:overflow-visible lg:pointer-events-none px-8 pt-10 lg:pt-6 pb-1 lg:pb-5">
+        <div className="flex items-end justify-center min-h-[140px] lg:min-h-[156px]" style={{ width: 'max-content', margin: '0 auto' }}>
+          {n === 0 && <div className="text-xs text-slate-300 italic pb-8">No cards in hand</div>}
+          {p.hand.map((c, i) => {
+            const off = i - (n - 1) / 2, pl = mine ? E_playable(S, p, c) : { ok: false, reason: 'Not your turn' };
+            const d = CARD[c.key];
+            return <GameCard key={c.uid} card={c} disabled={!pl.ok && !(S.pending && S.pending.avoid && pl.ok)} reason={pl.reason} selected={S.selected === c.uid && mine}
+              extra={d.kind === 'move' ? S.engineCost(p, d) : null}
+              style={{ marginLeft: i ? -26 : 0, zIndex: i, transform: `translateY(${Math.abs(off) * Math.abs(off) * 2}px) rotate(${off * 4.2}deg)`, opacity: mine ? 1 : .75 }}
+              onClick={() => mine && onClick(c)} />;
+          })}
+        </div>
+      </div>
+      <div className="flex items-center gap-2 mt-1 max-w-full pointer-events-auto">
+        <InstructionPill S={S} owner={owner} />
+        {showEnd && <button disabled={!canEnd} onClick={onEnd} className={`shrink-0 px-4 py-1.5 rounded-full text-[11px] font-extrabold tracking-wider border ${canEnd ? 'bg-[#C8102E] border-white/40 hover:bg-[#e0153a]' : 'bg-slate-700 border-white/10 text-slate-400'}`}>END TURN ▸</button>}
+      </div>
+    </div>
+  );
+}
+function E_playable(S, p, c) { return S.engineCheck(p, c); }
+function CardInspect({ S, owner, onPlay, onClose }) {
+  const p = S.players[owner], card = S.selected && p.hand.find(c => c.uid === S.selected);
+  if (!card || !(S.cur === owner && S.humanActive && !S.over)) return null;
+  const d = CARD[card.key], pl = S.engineCheck(p, card), cost = d.kind === 'move' ? S.engineCost(p, d) : null;
+  const can = pl.ok && !S.busy && !S.pending;
+  return (
+    <div className="fixed left-1/2 -translate-x-1/2 bottom-[232px] lg:bottom-[196px] lg:left-[48%] z-40 flex items-end gap-3 rounded-2xl bg-[#152433]/95 border border-white/20 shadow-2xl p-3 max-w-[96vw]">
+      <div className="relative shrink-0" style={{ width: 150, height: 212 }}>
+        <div style={{ position: 'absolute', left: 0, top: 0, transform: 'scale(1.45)', transformOrigin: 'top left' }}><GameCard plain card={card} extra={cost} onClick={() => { }} /></div>
+      </div>
+      <div className="w-[170px] sm:w-[210px] flex flex-col gap-1.5 self-stretch justify-between">
+        <div>
+          <div className="text-[10px] font-extrabold tracking-wider text-sky-300">{d.kind.toUpperCase()}</div>
+          <div className="text-lg font-extrabold leading-tight">{d.name}</div>
+          <div className="text-[13px] text-slate-200 mt-1 leading-snug">{d.txt}</div>
+          {cost != null && <div className="mt-1 text-[12px] text-cyan-300 font-bold">Costs {cost} Energy now (you have {p.energy})</div>}
+          {!pl.ok && <div className="mt-1 text-[12px] text-amber-300 font-semibold">{pl.reason}</div>}
+        </div>
+        <div className="flex gap-2">
+          <button disabled={!can} onClick={onPlay} className={`flex-1 rounded-lg py-2.5 text-sm font-extrabold ${can ? 'bg-[#C8102E] hover:bg-[#e0153a]' : 'bg-slate-700 text-slate-400'}`}>PLAY</button>
+          <button onClick={onClose} className="rounded-lg px-3 py-2.5 text-sm font-bold bg-[#2a4560] hover:bg-[#35587a]">✕</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+function InstructionPill({ S, owner }) {
+  const p = S.players[S.cur], me = S.players[owner];
+  let msg = S.humanActive && S.canSpecial(me) ? 'On a ★ Special box: draw a Special card (it ends your turn), or play a card' : 'Play a card to skate';
+  const sel = S.selected && me.hand.find(c => c.uid === S.selected);
+  if (S.over) msg = S.timeUp ? "Midnight has passed. The race is over." : `${S.winner.name} wins the Elfstedentocht!`;
+  else if (S.pending) msg = S.pending.avoid ? 'Roll 1d6, or play an Endurance / Repair card to avoid it' : 'Roll the dice (1d6) to resolve the event';
+  else if (p.isBot) msg = `${p.name} (AI) is taking a turn…`;
+  else if (S.busy) msg = 'Skaters are on the move…';
+  else if (sel) msg = `Press PLAY (or tap ${CARD[sel.key].name} again)`;
+  else if (S.humanActive && !me.hand.some(c => S.engineCheck(me, c).ok)) msg = S.canSpecial(me) ? 'No playable cards. Draw a Special card or End Turn' : 'No playable cards. Ending turn…';
+  else if (p.resting) msg = 'Resting after overexertion';
+  return <div className="px-4 py-1.5 rounded-full bg-[#152433]/90 border border-white/15 text-[11px] font-semibold text-sky-100 text-center max-w-[92vw]">{msg}</div>;
+}
+
+const Pips = ({ n, max, kind }) => (
+  <div className={`flex ${max > 5 && kind !== 'energy' ? 'gap-1' : 'gap-1.5'}`}>
+    {Array.from({ length: max }, (_, i) => {
+      const on = i < n;
+      if (kind === 'energy') return <span key={i} className={`w-[18px] h-[18px] rounded-full ${on ? 'bg-cyan-300 shadow-[0_0_8px_#22d3ee,inset_0_0_4px_#fff]' : 'bg-slate-900/70 border border-white/10'}`} />;
+      const last = i === max - 1;
+      return <span key={i} className={`w-[19px] h-[19px] rounded-full flex items-center justify-center text-[11px] font-black ${on ? (last ? 'bg-red-600 text-white shadow-[0_0_10px_#ef4444]' : i >= FWARN - 1 ? 'bg-orange-500 shadow-[0_0_8px_#f97316]' : 'bg-amber-400 shadow-[0_0_8px_#f59e0b]') : last ? 'bg-slate-900/70 border-2 border-red-500 text-red-500' : i === FWARN - 1 ? 'bg-slate-900/70 border border-orange-400/70' : 'bg-slate-900/70 border border-white/10'}`}>{last ? '!' : ''}</span>;
+    })}
+  </div>
+);
+function StempelkaartGrid({ stamps }) {
+  return (
+    <div className="rounded-md p-2.5 shadow-inner" style={{ background: 'radial-gradient(circle at 30% 20%,#f8edcf,#e8d6a8)', border: '1px solid #c9b27a' }}>
+      <div className="text-center text-[12px] font-extrabold tracking-[.18em] text-[#3d3220] mb-1.5">STEMPELKAART</div>
+      <div className="grid grid-cols-4 gap-1.5">
+        {STAMP_NAMES.map((nm, i) => (
+          <div key={i} className="aspect-square rounded-full flex items-center justify-center relative" style={{ border: '1.5px dashed rgba(90,70,30,.35)' }}>
+            {stamps[i] ? (
+              <div key={'s' + i} className="stamp-in absolute inset-0.5 rounded-full flex flex-col items-center justify-center text-[#1d4f9c]" style={{ border: '2px solid #1d4f9c', mixBlendMode: 'multiply', background: 'rgba(29,79,156,.08)' }}>
+                <span className="text-[13px] leading-none">{i === 11 ? '🏁' : CITIES[i].ic === 'WM' ? '🌬️' : CITIES[i].ic}</span>
+                <span className="text-[6.5px] font-black tracking-tight leading-none mt-0.5">{i === 11 ? 'FINISH' : CITIES[i].code}</span>
+              </div>
+            ) : <span className="text-[6.5px] font-bold text-[#8a7650] text-center leading-tight px-0.5">{nm.length > 9 ? nm.slice(0, 8) + '.' : nm}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+function ElfstedenkruisjeBadge({ earned }) {
+  return (
+    <div className={`flex items-center gap-2 ${earned ? 'medal-glow' : ''}`}>
+      <div className="flex-1 min-w-0"><div className="text-[13px] font-extrabold text-white">Elfstedenkruisje</div><div className="text-[10px] text-slate-300 leading-tight">{earned ? 'Earned! Eleven cities conquered.' : 'Collect all 11 stamps and finish in Leeuwarden.'}</div></div>
+      <svg viewBox="0 0 56 84" className="w-11 h-16 shrink-0" style={{ filter: earned ? 'drop-shadow(0 0 8px #ffd34d)' : 'grayscale(1) opacity(.45)' }}>
+        <defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff2b0" /><stop offset=".5" stopColor="#d9a62e" /><stop offset="1" stopColor="#8a5f10" /></linearGradient></defs>
+        <path d="M14,0 H42 V34 L28,44 L14,34 Z" fill="#fff" /><path d="M14,0 H22 V40 L14,34 Z M34,0 H42 V34 L34,40 Z" fill="#21468B" /><path d="M24,0 H32 V42 L28,44 L24,42 Z" fill="#21468B" opacity=".25" />
+        <path d="M28,40 l5,9 l10,-1 l-3,9 l8,6 l-9,4 l-1,10 l-10,-4 l-10,4 l-1,-10 l-9,-4 l8,-6 l-3,-9 l10,1 z" fill="url(#mg)" stroke="#6b4a0c" strokeWidth="1" transform="translate(0,-4) scale(1,.95)" />
+        <circle cx="28" cy="62" r="6" fill="#C8102E" stroke="#6b4a0c" />
+      </svg>
+    </div>
+  );
+}
+function PlayerSheetSidebar({ S, viewIdx, setViewIdx }) {
+  const p = S.players[viewIdx], n = S.players.length;
+  const finishedAll = p.stamps.every(Boolean);
+  const km = p.pos >= 120 ? TOTAL_KM : TRACK[p.pos].km;
+  const warn = p.fatigue >= FWARN && p.fatigue < FMAX;
+  const st = S.story;
+  const box = 'rounded-lg bg-[#152433]/80 border border-white/10 p-3';
+  return (
+    <aside className="w-full lg:w-[300px] xl:w-[320px] shrink-0 bg-[#1E3246] border-t lg:border-t-0 lg:border-l border-white/10 p-3 flex flex-col gap-2.5 lg:overflow-y-auto z-30">
+      <div className="flex items-center justify-between"><span className="text-[11px] font-extrabold tracking-[.16em]">PLAYER SHEET</span>
+        <div className="flex gap-1">{S.players.map((q, i) => <button key={i} onClick={() => setViewIdx(i)} className={`w-4 h-4 rounded-full border-2 ${i === viewIdx ? 'border-white scale-110' : 'border-transparent opacity-70'}`} style={{ background: q.color }} title={q.name} />)}</div></div>
+      <div className="flex items-center gap-2.5 rounded-lg bg-[#152433]/80 border border-white/10 p-2">
+        <button onClick={() => setViewIdx((viewIdx - 1 + n) % n)} className="text-slate-300 hover:text-white px-1">‹</button>
+        <div className="w-10 h-10 rounded-full flex items-center justify-center text-xl border-2" style={{ borderColor: p.color, background: p.color + '33' }}>{p.isBot ? '🤖' : '🧑'}</div>
+        <div className="flex-1 leading-tight"><div className="font-extrabold text-sm tracking-wide">{p.name.toUpperCase()}</div><div className="text-[10px] text-slate-300">({p.isBot ? 'AI Bot' : `Player ${p.id + 1}`}) · Space {Math.min(p.pos, 120)}/120 · km {km}</div></div>
+        <button onClick={() => setViewIdx((viewIdx + 1) % n)} className="text-slate-300 hover:text-white px-1">›</button>
+      </div>
+      <div className={box}>
+        <div className="text-[10px] font-extrabold tracking-wider text-sky-100 mb-1.5">STORY / EVENT</div>
+        <div className={`rounded-md px-2.5 py-2 text-[11.5px] leading-snug border ${st && !st.done ? 'bg-amber-900/30 border-amber-400/50 text-amber-100' : 'bg-white/5 border-white/10 text-slate-200'}`}>
+          {st ? (<><div><span className="font-extrabold">{st.done ? '✔' : '⚠️'} {st.src ? st.src + ': ' : ''}{st.title}</span></div><div className="mt-0.5 opacity-90">{st.text}</div>{st.result && <div className="mt-1 text-emerald-200 font-semibold">{st.result}</div>}</>) : <span>Calm ice ahead. {S.players[S.cur].isBot ? `${S.players[S.cur].name} is thinking…` : 'Play a card to start skating.'}</span>}
+        </div>
+      </div>
+      <div className={box}>
+        <div className="flex justify-between text-[10px] font-extrabold tracking-wider text-sky-100 mb-1.5"><span>ENERGY</span><span>{p.energy}/10</span></div>
+        <Pips n={p.energy} max={10} kind="energy" />
+      </div>
+      <div className={`${box} ${warn ? 'ring-1 ring-amber-400/70' : ''}`}>
+        <div className="flex justify-between text-[10px] font-extrabold tracking-wider text-sky-100 mb-1.5"><span>FATIGUE</span><span>{p.fatigue}/{FMAX}</span></div>
+        <Pips n={p.fatigue} max={FMAX} kind="fatigue" />
+        {warn && <div className="mt-1.5 text-[10px] text-amber-300 font-semibold">⚠ Tired legs: Movement cards cost +1 Energy until Fatigue drops below 6.</div>}
+        {p.resting && <div className="mt-1.5 text-[10px] text-sky-300 font-semibold">💤 Resting: skips the next turn.</div>}
+      </div>
+      <div className={box}><div className="text-[10px] font-extrabold tracking-wider text-sky-100 mb-1.5">STAMPS</div><StempelkaartGrid stamps={p.stamps} /></div>
+      <div className={box}><ElfstedenkruisjeBadge earned={finishedAll} /></div>
+    </aside>
+  );
+}
+
+/* ---------- modals ---------- */
+function Modal({ children, wide, z = 50 }) {
+  return (
+    <div className="fixed inset-0 bg-black/65 flex items-center justify-center p-3 backdrop-blur-sm" style={{ zIndex: z }}>
+      <M.div initial={{ opacity: 0, scale: .92, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: .22 }} className={`w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[92vh] overflow-y-auto rounded-2xl bg-[#1E3246] border border-white/15 shadow-2xl p-5`}>{children}</M.div>
+    </div>
+  );
+}
+function CityCheckpointModal({ ask, onPick }) {
+  const c = ask.city, p = ask.player;
+  const opts = [['energy', '⚡', 'Gain Energy', '+2 Energy (+2 more with a Thermos)'], ['rest', '🛏️', 'Rest & Recover', '-2 Fatigue'], ['draw', '🃏', 'Draw Cards', 'Draw 2 cards from your deck'], ['gear', '🔧', 'Repair / Gear Up', 'Restore 1 durability to damaged gear']];
+  return (
+    <Modal>
+      <div className="flex items-center gap-3 mb-3">
+        <div className="stamp-in w-16 h-16 rounded-full flex flex-col items-center justify-center text-[#6cb4ff]" style={{ border: '3px solid #4d94e6', background: 'rgba(77,148,230,.12)' }}><span className="text-2xl">{c.ic === 'WM' ? '🌬️' : c.ic}</span><span className="text-[9px] font-black">{c.code}</span></div>
+        <div><div className="text-[10px] tracking-widest text-sky-300 font-bold">CHECKPOINT {ask.k} / 10 · STAMP COLLECTED</div><div className="text-2xl font-extrabold">{c.n}</div></div>
+      </div>
+      <p className="text-sm text-slate-200 mb-4 leading-relaxed">{c.lore}</p>
+      <div className="text-[11px] font-bold tracking-wider text-sky-100 mb-2">{p.name.toUpperCase()}: CHOOSE ONE (OR NONE)</div>
+      <div className="grid grid-cols-2 gap-2">
+        {opts.map(([k, ic, t, d]) => <button key={k} onClick={() => onPick(k)} className="text-left rounded-xl bg-[#2a4560] hover:bg-[#35587a] border border-white/10 p-3 transition"><div className="text-xl">{ic}</div><div className="text-sm font-extrabold">{t}</div><div className="text-[11px] text-slate-300">{d}</div></button>)}
+      </div>
+      <button onClick={() => onPick('none')} className="mt-3 w-full rounded-lg border border-white/15 py-2 text-xs font-bold text-slate-300 hover:bg-white/5">NONE: keep skating</button>
+    </Modal>
+  );
+}
+function ChoiceModal({ ask, onPick }) {
+  return (
+    <Modal>
+      <div className="text-[10px] tracking-widest text-amber-300 font-bold mb-1">ENCOUNTER</div>
+      <h2 className="text-2xl font-extrabold mb-1">{ask.title}</h2>
+      <p className="text-sm text-slate-200 mb-4">{ask.text}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {ask.options.map(o => <button key={o.k} onClick={() => onPick(o.k)} className="text-left rounded-xl bg-[#2a4560] hover:bg-[#35587a] border border-white/10 p-3 transition"><div className="text-xl">{o.ic}</div><div className="text-sm font-extrabold">{o.t}</div><div className="text-[11px] text-slate-300">{o.d}</div></button>)}
+      </div>
+    </Modal>
+  );
+}
+function CardReference() {
+  const Sec = ({ t, children }) => <details className="mt-2 rounded-lg bg-[#152433]/70 border border-white/10 px-3 py-2"><summary className="cursor-pointer text-sm font-extrabold text-amber-200">{t}</summary><div className="mt-1.5 space-y-1 text-[12px]">{children}</div></details>;
+  const Row = ({ n, d, q }) => <div className="flex gap-2"><span className="font-bold shrink-0 w-[42%]">{n}{q ? <span className="text-slate-400 font-normal"> {q}</span> : null}</span><span className="text-slate-300">{d}</span></div>;
+  return (
+    <div className="mt-4">
+      <h3 className="text-sm font-extrabold text-sky-200 tracking-wide">Card reference</h3>
+      <Sec t="Personal deck (10 cards each)">{[['easy', 'x2'], ['steady', 'x3'], ['fast', 'x1'], ['sprint', 'x1'], ['rest', 'x2'], ['breathing', 'x1']].map(([k, q]) => <Row key={k} n={CARD[k].name} q={q} d={CARD[k].txt} />)}</Sec>
+      <Sec t="Shared Equipment (2 each Quick / 3 each Full)">{['skates', 'clothing', 'thermos', 'repair'].map(k => <Row key={k} n={CARD[k].name} d={CARD[k].txt} />)}</Sec>
+      <Sec t="Shared Encounter deck (12 Quick / 18 Full)">{ENC_DEFS.map(e => <Row key={e.t} n={e.t} q={`x${e.q[0]}/${e.q[1]}`} d={e.x} />)}</Sec>
+      <Sec t="Shared Fatigue deck (12 Quick / 18 Full)">{['heavy', 'exhaust', 'cramps', 'complete'].map(k => <Row key={k} n={CARD[k].name} q={`x${FATIGUE_Q[k][0]}/${FATIGUE_Q[k][1]}`} d={CARD[k].txt} />)}</Sec>
+      {['easy', 'medium', 'hard'].map(l => <Sec key={l} t={`Special ${l[0].toUpperCase() + l.slice(1)} (1d6: 1-3 bad, 4-6 good)`}>{SPECIAL_DEFS[l].map(e => <div key={e.t}><div className="font-bold">{e.t}</div><div className="text-red-300">1-3: {e.lo}</div><div className="text-emerald-300">4-6: {e.hi}</div></div>)}</Sec>)}
+    </div>
+  );
+}
+function RuleBookModal({ onClose }) {
+  const H = ({ children }) => <h3 className="mt-4 mb-1 text-sm font-extrabold text-sky-200 tracking-wide">{children}</h3>;
+  return (
+    <Modal wide>
+      <div className="flex justify-between items-start"><h2 className="text-xl font-extrabold">📖 Rule Book</h2><button onClick={onClose} className="text-slate-300 hover:text-white">✕</button></div>
+      <div className="text-[13px] text-slate-200 leading-relaxed">
+        <H>Goal</H><p>Collect a stamp in each of the Eleven Cities and cross the finish in Leeuwarden before midnight to earn the Elfstedenkruisje. Each full round advances the clock by 20 minutes (start: 6:00 AM).</p>
+        <H>Your turn</H><p>Draw up to 5 cards. Play any cards you can afford (tap a card once to select, again to play), draw a Special card if you end your turn on a Special box, then press End Turn. Unplayed cards stay in your hand.</p>
+        <H>The five kinds of decks</H><ul className="list-disc pl-5"><li>Personal deck: your movement cards plus a few Endurance cards. You draw up to 5 each turn.</li><li>Fatigue cards: drawn ONLY when an event or card says so, or when you land on a pink Fatigue box.</li><li>Encounter cards: drawn ONLY when an event or card says so, or when you land on a yellow Encounter box.</li><li>Equipment cards: drawn ONLY when you land on a green Equipment box, or when a card says so.</li><li>Special cards: rare. Drawn ONLY if you end your turn on a gold ★ Special box, where you choose the Easy, Medium or Hard deck. Easy cards gain and lose a little, Hard cards gain and lose a lot.</li></ul><H>Personal deck (10 cards each)</H><ul className="list-disc pl-5"><li>Easy Skating x2: 1 space, 0 Energy</li><li>Steady Pace x3: 2 spaces, 1 Energy</li><li>Fast Skating x1: 3 spaces, 2 Energy</li><li>Full Sprint x1: 4 spaces, 3 Energy, +1 Fatigue (not on a Narrow Passage)</li><li>Rest x2: gain 3 Energy</li><li>Controlled Breathing x1: gain 2 Energy, remove 1 Fatigue</li></ul>
+        <H>Equipment (shared deck, drawn on Equipment boxes)</H><ul className="list-disc pl-5"><li>Professional Skates: first Movement card each turn costs 1 less Energy</li><li>Thermal Clothing: ignore the first Fatigue point from a Weather or Encounter effect each turn</li><li>Thermos: gain 2 additional Energy when you recover Energy in a city</li><li>Repair Kit (single use): restore 1 durability to a damaged item</li></ul><p className="mt-1">Gear has 3 durability. At 0 it breaks and is removed.</p>
+        <H>Fatigue</H><p>Fatigue runs 0 to 10 and is tracked on your sheet. Fatigue cards (Heavy Legs, Exhaustion, Muscle Cramps, Complete Exhaustion) enter your deck only from Fatigue boxes and from events or cards that say so. Resting (removing Fatigue) takes Fatigue cards back out of your deck.</p>
+        <H>The track</H><p>120 spaces: 109 route spaces and 11 cities. Terrain: Smooth Ice +1 move, Rough Ice -1 move, Cracked Ice +1 Fatigue, Narrow Passage forbids Full Sprint. Coloured boxes: yellow ? Encounter, pink Fatigue, green Equipment, gold ★ Special (rare). Hover or tap a space for details.</p>
+        <H>City checkpoints</H><p>Passing a city stamps your Stempelkaart and lets you choose one bonus: Gain Energy, Rest &amp; Recover, Draw Cards from your own deck, or Repair damaged gear.</p>
+        <H>Special decks</H><p>Special boxes (★) are rare. If you end your turn on one, you may draw ONE card from the Easy, Medium or Hard deck, and drawing ends your turn. Every Special card has a bad effect on a roll of 1-3 and a good effect on a roll of 4-6: Easy cards risk and gain little, Hard cards risk and gain a lot.</p>
+        <CardReference />
+      </div>
+      <button onClick={onClose} className="mt-4 w-full rounded-lg bg-[#C8102E] hover:bg-[#e0153a] py-2 font-extrabold text-sm">GOT IT</button>
+    </Modal>
+  );
+}
+function SetupModal({ cfg, onStart, onClose }) {
+  const [players, setPlayers] = useState(cfg.players.map(p => ({ ...p })));
+  const [gear, setGear] = useState(cfg.gear);
+  const [deck, setDeck] = useState(cfg.deck || 'quick');
+  const names = ['Thu', 'Szaffi', 'Sjoerd', 'Anke', 'Pieter', 'Fenna'];
+  const setCount = (n) => setPlayers(prev => n < prev.length ? prev.slice(0, n) : [...prev, ...Array.from({ length: n - prev.length }, (_, i) => ({ name: names[prev.length + i], bot: true }))]);
+  const upd = (i, patch) => setPlayers(pl => pl.map((p, j) => j === i ? { ...p, ...patch } : p));
+  return (
+    <Modal>
+      <div className="flex justify-between items-start mb-3"><h2 className="text-xl font-extrabold">⚙️ Game Setup</h2><button onClick={onClose} className="text-slate-300 hover:text-white">✕</button></div>
+      <div className="text-[11px] font-bold tracking-wider text-sky-100 mb-1">NUMBER OF SKATERS (2-6)</div>
+      <div className="flex gap-1.5 mb-4">{[2, 3, 4, 5, 6].map(n => <button key={n} onClick={() => setCount(n)} className={`w-10 h-9 rounded-lg font-extrabold border ${players.length === n ? 'bg-[#C8102E] border-white/40' : 'bg-[#2a4560] border-white/10'}`}>{n}</button>)}</div>
+      <div className="space-y-2">
+        {players.map((p, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <span className="w-4 h-4 rounded-full shrink-0" style={{ background: COLORS[i] }} />
+            <input value={p.name} maxLength={12} onChange={e => upd(i, { name: e.target.value })} className="flex-1 min-w-0 rounded-lg bg-[#152433] border border-white/15 px-2.5 py-1.5 text-sm outline-none focus:border-sky-400" />
+            <button onClick={() => upd(i, { bot: !p.bot })} className={`px-3 py-1.5 rounded-lg text-xs font-extrabold border ${p.bot ? 'bg-[#2a4560] border-white/10' : 'bg-emerald-600 border-emerald-300/40'}`}>{p.bot ? '🤖 AI BOT' : '🧑 HUMAN'}</button>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 text-[11px] font-bold tracking-wider text-sky-100 mb-1">DECK BALANCE</div>
+      <div className="grid grid-cols-2 gap-2">
+        {[['quick', 'Quick', '4-player balance, 90 cards'], ['full', 'Full', '6-player balance, 162 cards']].map(([k, t, d]) => <button key={k} onClick={() => setDeck(k)} className={`text-left rounded-lg p-2.5 border ${deck === k ? 'bg-[#C8102E] border-white/40' : 'bg-[#2a4560] border-white/10'}`}><div className="text-sm font-extrabold">{t}</div><div className="text-[10px] opacity-80">{d}</div></button>)}
+      </div>
+      <label className="flex items-center gap-2 mt-4 text-sm"><input type="checkbox" checked={gear} onChange={e => setGear(e.target.checked)} /> Start with Professional Skates &amp; Thermal Clothing (house rule)</label>
+      <button onClick={() => onStart({ gear, deck, players: players.map(p => ({ ...p, name: p.name.trim() || 'Skater' })) })} className="mt-5 w-full rounded-lg bg-[#C8102E] hover:bg-[#e0153a] py-2.5 font-extrabold text-sm">START NEW RACE</button>
+    </Modal>
+  );
+}
+function VictoryModal({ S, onAgain, onContinue }) {
+  const rest = S.players.filter(p => !p.finished).sort((a, b) => b.pos - a.pos);
+  const ranks = [...S.finishOrder, ...rest];
+  const medals = ['🥇', '🥈', '🥉'];
+  const canGo = !S.allDone && !S.timeUp && S.players.some(q => !q.finished);
+  return (
+    <Modal z={60} wide>
+      <div className="text-center">
+        {S.timeUp && !S.winner ? (<><div className="text-5xl">🌙</div><h2 className="text-2xl font-extrabold mt-1">Midnight! Race over</h2><p className="text-sm text-slate-300 mt-1">Nobody reached Leeuwarden in time. The ice melts away…</p></>) : (<>
+          <M.div initial={{ scale: .2, rotate: -40, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', duration: .9 }} className="inline-block medal-glow"><ElfstedenkruisjeBadge earned /></M.div>
+          <h2 className="text-2xl font-extrabold mt-2">{S.allDone ? 'Everyone has finished!' : `🏆 ${S.winner.name} wins!`}</h2><p className="text-sm text-slate-300 mt-1">{S.timeUp ? 'Midnight has struck, but the finishers earned the Elfstedenkruisje.' : 'All eleven cities conquered. The Elfstedenkruisje is awarded.'}</p></>)}
+        <div className="mt-4 rounded-xl bg-[#152433] border border-white/10 p-3 text-left">
+          {ranks.map((p, i) => <div key={p.id} className="flex items-center gap-2 py-1 text-sm"><span className="w-6 text-center">{p.finished ? (medals[i] || i + 1) : <span className="text-slate-400">{i + 1}.</span>}</span><span className="w-3 h-3 rounded-full" style={{ background: p.color }} /><span className="flex-1 font-bold">{p.name}</span><span className="text-slate-300 text-xs">{p.finished ? 'Finished · ' : ''}Space {Math.min(p.pos, 120)}/120 · {p.stamps.filter(Boolean).length}/12 stamps</span></div>)}
+        </div>
+        <div className="mt-4 grid gap-2">
+          {canGo && <button onClick={onContinue} className="w-full rounded-lg bg-emerald-600 hover:bg-emerald-500 py-2.5 font-extrabold text-sm">KEEP SKATING until everyone finishes</button>}
+          <button onClick={onAgain} className="w-full rounded-lg bg-[#C8102E] hover:bg-[#e0153a] py-2.5 font-extrabold text-sm">{canGo ? 'END RACE & SKATE AGAIN' : 'SKATE AGAIN'}</button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+function CrackOverlay() {
+  return (
+    <div className="fixed inset-0 z-[55] pointer-events-none crackflash">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 w-full h-full"><g stroke="#e8f6ff" strokeWidth=".5" fill="none" strokeLinecap="round"><path d="M50,50 L40,30 L44,12 L36,0 M50,50 L68,38 L84,42 L100,30 M50,50 L58,70 L48,86 L54,100 M50,50 L30,62 L14,58 L0,70 M44,12 L56,8 M84,42 L90,56 M48,86 L34,90" /></g></svg>
+      <div className="absolute inset-0 flex items-center justify-center"><div className="px-6 py-3 rounded-2xl bg-[#152433]/85 border-2 border-sky-200 text-center"><div className="text-3xl font-black tracking-widest text-sky-100">BONK!</div><div className="text-xs text-sky-200 font-semibold">The ice cracks. Overexertion: turn over.</div></div></div>
+    </div>
+  );
+}
+
+/* ============ APP ============ */
+function App() {
+  const [, setTick] = useState(0);
+  const bump = () => setTick(t => t + 1);
+  const [cfg, setCfg] = useState(DEFAULT_CFG);
+  const engRef = useRef(null);
+  if (!engRef.current) engRef.current = createEngine(DEFAULT_CFG);
+  const E = engRef.current, S = E.S;
+  S.engineCheck = E.playable; S.engineCost = E.moveCost; S.specialOk = E.specialOk; S.canSpecial = E.canSpecial;
+  const [modal, setModal] = useState(null);
+  const [cityAsk, setCityAsk] = useState(null);
+  const [choiceAsk, setChoiceAsk] = useState(null);
+  const [mood, setMood] = useState(null);
+  const [hiddenId, setHiddenId] = useState(null);
+  const [crack, setCrack] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
+  const [viewIdx, setViewIdx] = useState(0);
+  const [hover, setHover] = useState(null);
+  const [logOpen, setLogOpen] = useState(true);
+  const moodT = useRef(null);
+
+  UI.render = bump;
+  UI.askCity = (a) => new Promise(res => setCityAsk({ ...a, res }));
+  UI.askChoice = (a) => new Promise(res => setChoiceAsk({ ...a, res }));
+  UI.mood = (m) => { setMood(m); clearTimeout(moodT.current); moodT.current = setTimeout(() => setMood(null), m === 'ice' ? 1700 : m === 'blizzard' ? 6500 : 5200); };
+  const storyId = S.story && S.story.id, storyDone = S.story && S.story.done;
+  useEffect(() => { if (storyId && storyDone) { const t = setTimeout(() => setHiddenId(storyId), 6000); return () => clearTimeout(t); } }, [storyId, storyDone]);
+  UI.crack = () => { setCrack(true); setTimeout(() => setCrack(false), 1900); };
+
+  useEffect(() => { E.start(); }, []);
+  useEffect(() => { setViewIdx(Math.min(S.cur, S.players.length - 1)); }, [S.cur, E]);
+
+  const restart = (c) => { E.dead = true; setCityAsk(null); setChoiceAsk(null); setModal(null); setMood(null); const ne = createEngine(c); engRef.current = ne; setCfg(c); setViewIdx(0); setHover(null); ne.start(); bump(); };
+  const owner = (() => { const p = S.players[S.cur]; if (!p.isBot) return S.cur; const h = S.players.findIndex(q => !q.isBot); return h >= 0 ? h : S.cur; })();
+  const humanNow = !S.over && !S.players[S.cur].isBot && S.humanActive;
+  const canEnd = humanNow && !S.busy && !S.pending;
+
+  return (
+    <div className="relative flex flex-col min-h-screen lg:h-screen lg:overflow-hidden bg-[#152433] text-slate-100 select-none pb-[215px] lg:pb-0">
+      <TopNavBar S={S} soundOn={soundOn} onRules={() => setModal('rules')} onSound={() => { SOUND = !soundOn; setSoundOn(!soundOn); sfx('ding'); }} onSettings={() => setModal('setup')} onReset={() => restart(cfg)} />
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+        <main className="relative flex-1 min-w-0 min-h-0 flex flex-col">
+          <div className="relative w-full h-[520px] lg:h-auto lg:absolute lg:inset-0 bg-[#9fc4de] overflow-hidden">
+            <div className="absolute inset-0 overflow-auto lg:overflow-hidden">
+              <div className={`relative h-full w-[900px] lg:w-full ${mood === 'ice' ? 'shake' : ''}`}>
+                <FrieslandWindingBoard S={S} hover={hover} setHover={setHover} vp={S.players[Math.min(viewIdx, S.players.length - 1)]} />
+              </div>
+            </div>
+            <WeatherStoryOverlay mood={mood} />
+            <div className="absolute top-2 left-2 z-30 scale-90 sm:scale-100 origin-top-left"><DiceRollerBox S={S} onRoll={() => E.rollDice()} /></div>
+            {S.story && S.story.id !== hiddenId && <StorySpotlightModal story={S.story} onClose={() => setHiddenId(S.story.id)} />}
+          </div>
+          <div className="relative lg:contents">
+            <ActionLogPanel S={S} open={logOpen} setOpen={setLogOpen} />
+            <ResponsiveCardHand S={S} owner={owner} showEnd={humanNow} canEnd={canEnd} onEnd={() => E.endTurn()} onClick={(c) => { if (S.selected === c.uid) E.playCard(c); else E.select(c); }} />
+            <BoardDeckCluster S={S} owner={owner} onSpecial={(l) => E.drawSpecial(l)} />
+          </div>
+        </main>
+        <PlayerSheetSidebar S={S} viewIdx={viewIdx} setViewIdx={setViewIdx} />
+      </div>
+      <CardInspect S={S} owner={owner} onPlay={() => { const c = S.players[owner].hand.find(x => x.uid === S.selected); if (c) E.playCard(c); }} onClose={() => { const c = S.players[owner].hand.find(x => x.uid === S.selected); if (c) E.select(c); }} />
+      {crack && <CrackOverlay />}
+      {cityAsk && <CityCheckpointModal ask={cityAsk} onPick={(k) => { const r = cityAsk.res; setCityAsk(null); r(k); }} />}
+      {choiceAsk && <ChoiceModal ask={choiceAsk} onPick={(k) => { const r = choiceAsk.res; setChoiceAsk(null); r(k); }} />}
+      {modal === 'rules' && <RuleBookModal onClose={() => setModal(null)} />}
+      {modal === 'setup' && <SetupModal cfg={cfg} onClose={() => setModal(null)} onStart={restart} />}
+      {S.over && <VictoryModal S={S} onAgain={() => restart(cfg)} onContinue={() => E.continueRace()} />}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+
+</script>
+</body>
+</html>
