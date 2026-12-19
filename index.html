@@ -11,7 +11,7 @@ html,body{margin:0;background:#152433;font-family:Inter,system-ui,-apple-system,
 #root:empty::before{content:"Loading It Giet Oan!…";display:block;padding:40vh 0;text-align:center;color:#9cc3e0;letter-spacing:.2em;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -158,7 +158,7 @@ let DENSE = [];
   for (let j = 0; rem > 0; j = (j + 1) % 11, rem--) alloc[order[j][1]]++;
   for (let j = 0; rem < 0; j = (j + 1) % 11) { const i = order[10 - j][1]; if (alloc[i] > 1) { alloc[i]--; rem++; } }
   const rng = mulberry(11);
-  const types = shuffle([...Array(51).fill('std'), ...Array(8).fill('smooth'), ...Array(8).fill('rough'), ...Array(8).fill('cracked'), ...Array(6).fill('narrow'), ...Array(28).fill('enc')].sort(() => rng() - 0.5));
+  const types = shuffle([...Array(27).fill('std'), ...Array(10).fill('fat'), ...Array(8).fill('equip'), ...Array(6).fill('spec'), ...Array(8).fill('smooth'), ...Array(8).fill('rough'), ...Array(8).fill('cracked'), ...Array(6).fill('narrow'), ...Array(28).fill('enc')].sort(() => rng() - 0.5));
   let ti = 0, cum = 0;
   CITIES.forEach((c, k) => {
     const { sub, cl, L } = subs[k];
@@ -181,6 +181,9 @@ const TYPE = {
   cracked: { label: 'Cracked Ice', eff: '+1 Fatigue gained.', fill: '#ff9d6e', sym: '⚡' },
   narrow: { label: 'Narrow Passage', eff: 'Full Sprint cannot be played.', fill: '#b79cf0', sym: '↔' },
   enc: { label: 'Encounter', eff: 'Draw an Encounter card.', fill: '#ffd35c', sym: '?' },
+  fat: { label: 'Fatigue box', eff: 'Draw a Fatigue card (it is shuffled into your deck).', fill: '#ee9bd4', sym: '🥾' },
+  equip: { label: 'Equipment box', eff: 'Draw an Equipment card.', fill: '#8fe3a8', sym: '🎒' },
+  spec: { label: 'Special box', eff: 'Rare. End your turn here to draw an Easy, Medium or Hard Special card.', fill: '#fffbe0', sym: '★' },
   city: { label: 'City', eff: 'Checkpoint', fill: '#C8102E', sym: '' },
 };
 
@@ -211,7 +214,7 @@ const FATIGUE_Q = { heavy: [4, 6], exhaust: [4, 6], cramps: [2, 3], complete: [2
 /* ============ DATA: events ============ */
 const ENC_DEFS = [
   { t: 'Friendly Locals', mood: 'warm', x: 'Gain 2 Energy.', q: [2, 3], fn: async a => { a.energy(2); } },
-  { t: 'Slippery Ice', mood: 'ice', x: 'Gain 1 Fatigue.', q: [2, 3], fn: async a => { a.fatigue(1); } },
+  { t: 'Slippery Ice', mood: 'ice', x: 'Gain 1 Fatigue and shuffle a Fatigue card into your deck.', q: [2, 3], fn: async a => { a.fatigue(1); a.fcard(1); } },
   { t: 'Frozen Canal', mood: 'ice', x: 'Your next Movement card moves you 1 space less.', q: [1, 2], fn: async a => { a.slowNext(); } },
   { t: 'Lost Equipment', x: 'One equipped item loses 1 durability.', q: [1, 2], fn: async a => { a.loseDur(1); } },
   { t: 'Warm Shelter', mood: 'warm', x: 'Remove 2 Fatigue.', q: [2, 3], fn: async a => { a.fatigue(-2); } },
@@ -219,6 +222,10 @@ const ENC_DEFS = [
   { t: 'Exhausted Skater', x: 'Choose: lose 2 Energy or gain 1 Fatigue.', q: [1, 1], fn: async a => { const c = await a.choose({ title: 'Exhausted Skater', text: 'You are drained. Choose your penalty:', bot: a.botEnergy() >= 5 ? 'energy' : 'fatigue', options: [{ k: 'energy', ic: '🔋', t: 'Lose 2 Energy', d: 'Keep your legs fresh' }, { k: 'fatigue', ic: '🥵', t: 'Gain 1 Fatigue', d: 'A Fatigue card joins your deck' }] }); if (c === 'energy') { a.energy(-2); a.say('You lose 2 Energy.'); } else { a.fatigue(1); a.say('You gain 1 Fatigue.'); } } },
   { t: 'Local Tradition', mood: 'warm', x: 'Gain 1 Energy and remove 1 Fatigue.', q: [2, 3], fn: async a => { a.energy(1); a.fatigue(-1); } },
 ];
+ENC_DEFS.push(
+  { t: 'Generous Skater', mood: 'warm', x: 'Draw an Equipment card.', q: [1, 2], fn: async a => { a.equip(); } },
+  { t: 'Heavy Snowfall', mood: 'wind', x: 'Shuffle 2 Fatigue cards into your deck.', q: [1, 1], fn: async a => { a.fcard(2); } },
+);
 const mkSp = (t, lo, hi, loFn, hiFn, mood) => ({ t, mood, lo, hi, roll: true, x: `Roll 1-3: ${lo}  ·  Roll 4-6: ${hi}`, fn: async (a, d) => { if (d <= 3) { a.say(`Rolled ${d}: ${lo}.`); await loFn(a); } else { a.say(`Rolled ${d}: ${hi}.`); await hiFn(a); } } });
 const SPECIAL_DEFS = {
   easy: [
@@ -279,9 +286,14 @@ function createEngine(cfg) {
   }
   function addFatigue(p, n, effect) {
     if (effect && n > 0 && hasGear(p, 'clothing') && !S.turn.thermal) { S.turn.thermal = true; n -= 1; say('Thermal Clothing ignores 1 Fatigue!'); }
-    for (let i = 0; i < n; i++) { if (p.fatigue >= FMAX) break; p.fatigue++; const k = S.fatigueDeck.pop(); if (k) p.deck.splice(rnd(p.deck.length + 1), 0, mk(k)); }
+    for (let i = 0; i < n; i++) { if (p.fatigue >= FMAX) break; p.fatigue++; }
     if (n > 0) log(`${p.name} gains Fatigue (${p.fatigue}/${FMAX}).`);
     UI.render();
+  }
+  function fatigueCards(p, n = 1) {
+    let g = 0;
+    for (let i = 0; i < n; i++) { const k = S.fatigueDeck.pop(); if (!k) break; p.deck.splice(rnd(p.deck.length + 1), 0, mk(k)); g++; }
+    say(g ? `${p.name} shuffles ${g} Fatigue card${g > 1 ? 's' : ''} into their deck.` : 'The Fatigue deck is empty.'); UI.render();
   }
   function dropFatigueCard(p) {
     for (const pile of [p.deck, p.discard, p.hand]) { const i = pile.findIndex(c => CARD[c.key].kind === 'fatigue'); if (i >= 0) { S.fatigueDeck.unshift(pile.splice(i, 1)[0].key); return; } }
@@ -322,8 +334,9 @@ function createEngine(cfg) {
       energy: (n) => { p.energy = clamp(p.energy + n, 0, 10); UI.render(); },
       botEnergy: () => p.energy,
       fatigue: (n) => { n > 0 ? addFatigue(p, n, true) : reduceFatigue(p, -n); },
-      forward: async (n) => { await stepForward(p, n); },
-      back: async (n) => { await stepBack(p, n); },
+      forward: async (n) => { await stepForward(p, n); await landing(p, 2); },
+      back: async (n) => { await stepBack(p, n); await landing(p, 2); },
+      fcard: (n) => fatigueCards(p, n), equip: () => drawEquipment(p),
       loseDur: (n) => loseDur(p, n), repair: (n) => repairDur(p, n), repairAll: () => repairAll(p),
       slowNext: () => { p.nextLess = true; say('Your next Movement card moves 1 space less.'); },
       choose: async (o) => p.isBot ? (await sleep(700), o.bot) : await UI.askChoice(o),
@@ -374,12 +387,12 @@ function createEngine(cfg) {
     S.story = { id: uid(), who: p.name, color: p.color, src: 'City checkpoint', title: `${CITIES[k].n}: stamp ${p.stamps.filter(Boolean).length}/12`, text: CITIES[k].lore, result: '', roll: false, mood: null, done: false }; UI.render();
     let ch;
     const damaged = p.equipment.some(e => e.dur < MAX_DUR);
-    if (p.isBot) { await sleep(700); ch = p.fatigue >= 4 ? 'rest' : p.energy <= 6 ? 'energy' : (damaged || p.equipment.length < 2) ? 'gear' : p.hand.length < 3 ? 'draw' : 'energy'; }
+    if (p.isBot) { await sleep(700); ch = p.fatigue >= 4 ? 'rest' : p.energy <= 6 ? 'energy' : damaged ? 'gear' : p.hand.length < 3 ? 'draw' : 'energy'; }
     else ch = await UI.askCity({ k, city: CITIES[k], player: p });
     if (ch === 'energy') { const extra = hasGear(p, 'thermos') ? 2 : 0; p.energy = clamp(p.energy + 2 + extra, 0, 10); log(`${p.name}: +${2 + extra} Energy${extra ? ' (Thermos!)' : ''}.`); }
     else if (ch === 'rest') { reduceFatigue(p, 2); log(`${p.name} rests: -2 Fatigue.`); }
     else if (ch === 'draw') { drawCard(p); drawCard(p); log(`${p.name} draws 2 cards.`); }
-    else if (ch === 'gear') { if (damaged) repairDur(p, 1); else drawEquipment(p); }
+    else if (ch === 'gear') { if (damaged) repairDur(p, 1); else log(`${p.name} has no damaged gear to repair.`); }
     else log(`${p.name} skips the checkpoint bonus.`);
     const cl = { energy: 'recovers Energy', rest: 'rests (-2 Fatigue)', draw: 'draws 2 cards', gear: 'repairs / gears up', none: 'skips the bonus' };
     S.story.result = `${p.name} ${cl[ch] || 'moves on'}.`; S.story.done = true;
@@ -403,10 +416,11 @@ function createEngine(cfg) {
     return { ok: true };
   }
   E.playable = playable;
-  const SPECIAL_SPACE = { easy: ['std', 'city'], medium: ['smooth', 'rough', 'cracked', 'narrow'], hard: ['enc'] };
-  const SPECIAL_HINT = { easy: 'Easy Special: stand on a Canal Ice or City space', medium: 'Medium Special: stand on a Terrain space (Smooth, Rough, Cracked or Narrow)', hard: 'Hard Special: stand on an Encounter space' };
+  const SPECIAL_SPACE = { easy: ['spec'], medium: ['spec'], hard: ['spec'] };
+  const SPECIAL_HINT = { easy: 'Special decks: land on a Special box (★) this turn to draw', medium: 'Special decks: land on a Special box (★) this turn to draw', hard: 'Special decks: land on a Special box (★) this turn to draw' };
   function specialOk(p, level) {
     if (S.specialUsed) return { ok: false, reason: 'Already drew a Special card this turn' };
+    if (!S.turn.specOk) return { ok: false, reason: 'Land on a Special box (★) this turn to draw' };
     const t = p.pos >= 120 ? 'city' : TRACK[p.pos].type;
     if (!SPECIAL_SPACE[level].includes(t)) return { ok: false, reason: SPECIAL_HINT[level] };
     return { ok: true };
@@ -430,13 +444,18 @@ function createEngine(cfg) {
       p.fatigue = 4; p.resting = true; S.turn.bonk = true; UI.render();
     }
   }
-  async function landing(p) {
+  async function landing(p, depth = 0) {
     if (S.over || p.pos >= 120) return;
     const type = TRACK[p.pos].type;
-    if (type === 'smooth') { log(`Smooth Ice! ${p.name} glides +1 space.`); await stepForward(p, 1); }
-    else if (type === 'rough') { log(`Rough Ice! ${p.name} slides back 1 space.`); UI.mood('ice'); await stepBack(p, 1); }
+    if (depth > 0 && ['smooth', 'rough', 'cracked', 'narrow'].includes(type)) return;
+    if (depth > 1 && type === 'enc') return;
+    if (type === 'smooth') { log(`Smooth Ice! ${p.name} glides +1 space.`); await stepForward(p, 1); await landing(p, depth + 1); }
+    else if (type === 'rough') { log(`Rough Ice! ${p.name} slides back 1 space.`); UI.mood('ice'); await stepBack(p, 1); await landing(p, depth + 1); }
     else if (type === 'cracked') { log(`Cracked Ice! ${p.name} is shaken.`); UI.mood('ice'); addFatigue(p, 1, false); }
     else if (type === 'narrow') log(`${p.name} enters a Narrow Passage (no Full Sprint).`);
+    else if (type === 'fat') { log(`Fatigue box! ${p.name} draws a Fatigue card.`); UI.mood('ice'); fatigueCards(p, 1); }
+    else if (type === 'equip') { log(`Equipment box! ${p.name} draws an Equipment card.`); drawEquipment(p); }
+    else if (type === 'spec') { S.turn.specOk = true; log(`${p.name} lands on a Special box. End your turn here to draw a Special card.`); }
     else if (type === 'enc') await encounter(p);
   }
   async function play(p, card) {
@@ -446,7 +465,7 @@ function createEngine(cfg) {
         const cost = moveCost(p, d); p.energy = Math.max(0, p.energy - cost);
         let spaces = d.spaces;
         if (p.nextLess) { spaces = Math.max(0, spaces - 1); p.nextLess = false; log('Frozen Canal: 1 space less.'); }
-        S.turn.moved = true;
+        S.turn.moved = true; S.turn.specOk = false;
         const ex = p.hand.findIndex(c => c.key === 'exhaust'); if (ex >= 0) { p.discard.push(p.hand.splice(ex, 1)[0]); log('Exhaustion spent: this move cost +1 Energy.'); }
         const i = p.hand.indexOf(card); if (i >= 0) p.hand.splice(i, 1); p.discard.push(card);
         log(`${p.name} played ${d.name} (+${spaces})`);
@@ -481,16 +500,15 @@ function createEngine(cfg) {
       const ok = ['easy', 'medium', 'hard'].filter(l => specialOk(p, l).ok);
       if (!ok.length || S.over || p.finished || S.turn.bonk || Math.random() > chance) return;
       await sleep(600);
-      const lv = ok.includes('easy') && (p.energy <= 4 || p.fatigue >= 6) ? 'easy' : ok[rnd(ok.length)];
+      const lv = (p.energy <= 4 || p.fatigue >= 6) ? 'easy' : (p.energy >= 7 && p.fatigue <= 3) ? 'hard' : 'medium';
       await special(p, lv); await settleBonk(p);
     };
-    await botSpecial(0.4);
     for (let g = 0; g < 14 && !S.over && !p.finished && !S.turn.bonk; g++) {
       await sleep(750);
       const c = botPick(p); if (!c) break;
       await play(p, c);
     }
-    await botSpecial(0.3);
+    await botSpecial(0.7);
   }
   async function special(p, level) {
     S.specialUsed = true; S.busy = true; UI.render();
@@ -554,7 +572,7 @@ function createEngine(cfg) {
   };
   E.drawSpecial = async (level) => {
     const p = cur(); if (!humanTurn() || S.busy || S.pending || !specialOk(p, level).ok) return;
-    await special(p, level); await settleBonk(p); UI.render(); after();
+    await special(p, level); await settleBonk(p); UI.render(); E.endTurn(true);
   };
   E.rollDice = async () => {
     if (S.dice.rolling) return;
@@ -659,7 +677,7 @@ function FrieslandWindingBoard({ S, hover, setHover, vp }) {
       {TRACK.map((t, i) => t.type === 'city' ? null : (
         <g key={i} transform={`translate(${t.x},${t.y}) rotate(${t.ang})`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onClick={(e) => { e.stopPropagation(); setHover(i); }} style={{ cursor: 'pointer' }}>
           <circle r="14" fill="transparent" />
-          <rect x="-9.5" y="-8" width="19" height="16" rx="3.5" fill={TYPE[t.type].fill} stroke="#2f5f8a" strokeWidth="1.3" />
+          <rect x="-9.5" y="-8" width="19" height="16" rx="3.5" fill={TYPE[t.type].fill} stroke={t.type === 'spec' ? '#e0a800' : '#2f5f8a'} strokeWidth={t.type === 'spec' ? 2.6 : 1.3} />
           <g transform={`rotate(${-t.ang})`} textAnchor="middle" fill="#1d3a55" fontWeight="800">
             {TYPE[t.type].sym ? (<><text y="0.5" fontSize={t.type === 'cracked' || t.type === 'narrow' ? 8.5 : 7.5}>{TYPE[t.type].sym}</text><text y="6.4" fontSize="5.2" opacity=".75">{i + 1}</text></>) : <text y="2.6" fontSize="7">{i + 1}</text>}
           </g>
@@ -789,13 +807,15 @@ function BoardDeckCluster({ S, onSpecial, owner }) {
   const chk = (l) => human && !S.busy && !S.pending ? S.specialOk(p, l) : { ok: false, reason: S.specialUsed ? 'Already drew a Special card this turn' : 'Not available right now' };
   const E1 = chk('easy'), M1 = chk('medium'), H1 = chk('hard');
   return (
-    <div className="relative lg:absolute lg:right-3 lg:top-[20%] z-20 flex flex-col items-center gap-2 p-3 lg:p-0">
+    <div className="relative lg:absolute lg:right-3 lg:top-[10%] z-20 flex flex-col items-center gap-2 p-3 lg:p-0">
       <div className="grid grid-cols-3 gap-x-2.5 gap-y-2 items-start">
-        <CardBack label="EASY SPECIAL" hint="Canal / City" count={S.sp.easy.deck.length} ready={E1.ok} icon="🏮" from="#7fbbe6" to="#2f6ea8" border="#bfe1f8" disabled={!E1.ok} onClick={() => onSpecial('easy')} note={E1.ok ? 'Draw an Easy Special card' : E1.reason} />
-        <CardBack label="MEDIUM SPECIAL" hint="Terrain" count={S.sp.medium.deck.length} ready={M1.ok} icon="🌬️" from="#f2b24c" to="#c9781d" border="#ffd99a" disabled={!M1.ok} onClick={() => onSpecial('medium')} note={M1.ok ? 'Draw a Medium Special card' : M1.reason} />
-        <CardBack label="HARD SPECIAL" hint="Encounter" count={S.sp.hard.deck.length} ready={H1.ok} icon="🌨️" from="#b3243a" to="#6a0f23" border="#f19aa8" disabled={!H1.ok} onClick={() => onSpecial('hard')} note={H1.ok ? 'Draw a Hard Special card' : H1.reason} />
-        <CardBack label="FATIGUE DECK" icon="🥾" from="#5b3f7a" to="#2b1d40" border="#b79ad6" count={S.fatigueDeck.length} passive note="Shared Fatigue deck: cards left to shuffle into skaters' decks" />
-        <div className="col-span-2"><ActiveEquipmentTray player={S.players[owner]} /></div>
+        <CardBack label="EASY SPECIAL" hint="Low risk" count={S.sp.easy.deck.length} ready={E1.ok} icon="🏮" from="#7fbbe6" to="#2f6ea8" border="#bfe1f8" disabled={!E1.ok} onClick={() => onSpecial('easy')} note={E1.ok ? 'Draw an Easy Special card' : E1.reason} />
+        <CardBack label="MEDIUM SPECIAL" hint="Balanced" count={S.sp.medium.deck.length} ready={M1.ok} icon="🌬️" from="#f2b24c" to="#c9781d" border="#ffd99a" disabled={!M1.ok} onClick={() => onSpecial('medium')} note={M1.ok ? 'Draw a Medium Special card' : M1.reason} />
+        <CardBack label="HARD SPECIAL" hint="High stakes" count={S.sp.hard.deck.length} ready={H1.ok} icon="🌨️" from="#b3243a" to="#6a0f23" border="#f19aa8" disabled={!H1.ok} onClick={() => onSpecial('hard')} note={H1.ok ? 'Draw a Hard Special card' : H1.reason} />
+        <CardBack label="FATIGUE DECK" icon="🥾" from="#5b3f7a" to="#2b1d40" border="#b79ad6" count={S.fatigueDeck.length} passive note="Shared Fatigue deck: drawn on pink boxes, or when an event or card says so" />
+        <CardBack label="ENCOUNTER DECK" icon="❓" from="#f3c64f" to="#b8860b" border="#ffe08a" count={S.encDeck.length} passive note="Shared Encounter deck: drawn on yellow boxes, or when an event or card says so" />
+        <CardBack label="EQUIPMENT DECK" icon="🎒" from="#5cc98a" to="#1f7a4a" border="#a8efc6" count={S.equipDeck.length} passive note="Shared Equipment deck: drawn on green boxes, or when an event or card says so" />
+        <div className="col-span-3"><ActiveEquipmentTray player={S.players[owner]} /></div>
       </div>
     </div>
   );
@@ -901,7 +921,7 @@ function CardInspect({ S, owner, onPlay, onClose }) {
 }
 function InstructionPill({ S, owner }) {
   const p = S.players[S.cur], me = S.players[owner];
-  let msg = S.humanActive && S.canSpecial(me) ? 'Play a card, or draw from the glowing Special deck' : 'Play a card to skate';
+  let msg = S.humanActive && S.canSpecial(me) ? 'You landed on a ★ Special box: draw a Special card (it ends your turn), or play a card' : 'Play a card to skate';
   const sel = S.selected && me.hand.find(c => c.uid === S.selected);
   if (S.over) msg = S.timeUp ? "Midnight has passed. The race is over." : `${S.winner.name} wins the Elfstedentocht!`;
   else if (S.pending) msg = S.pending.avoid ? 'Roll 1d6, or play an Endurance / Repair card to avoid it' : 'Roll the dice (1d6) to resolve the event';
@@ -1004,7 +1024,7 @@ function Modal({ children, wide, z = 50 }) {
 }
 function CityCheckpointModal({ ask, onPick }) {
   const c = ask.city, p = ask.player;
-  const opts = [['energy', '⚡', 'Gain Energy', '+2 Energy (+2 more with a Thermos)'], ['rest', '🛏️', 'Rest & Recover', '-2 Fatigue'], ['draw', '🃏', 'Draw Cards', 'Draw 2 cards from your deck'], ['gear', '🔧', 'Repair / Gear Up', 'Restore 1 durability, or draw an Equipment card']];
+  const opts = [['energy', '⚡', 'Gain Energy', '+2 Energy (+2 more with a Thermos)'], ['rest', '🛏️', 'Rest & Recover', '-2 Fatigue'], ['draw', '🃏', 'Draw Cards', 'Draw 2 cards from your deck'], ['gear', '🔧', 'Repair / Gear Up', 'Restore 1 durability to damaged gear']];
   return (
     <Modal>
       <div className="flex items-center gap-3 mb-3">
@@ -1053,13 +1073,13 @@ function RuleBookModal({ onClose }) {
       <div className="flex justify-between items-start"><h2 className="text-xl font-extrabold">📖 Rule Book</h2><button onClick={onClose} className="text-slate-300 hover:text-white">✕</button></div>
       <div className="text-[13px] text-slate-200 leading-relaxed">
         <H>Goal</H><p>Collect a stamp in each of the Eleven Cities and cross the finish in Leeuwarden before midnight to earn the Elfstedenkruisje. Each full round advances the clock by 20 minutes (start: 6:00 AM).</p>
-        <H>Your turn</H><p>Draw up to 5 cards. Play any cards you can afford (tap a card once to select, again to play), draw from a Special deck if your space allows it, then press End Turn. Unplayed cards stay in your hand.</p>
-        <H>Personal deck (10 cards each)</H><ul className="list-disc pl-5"><li>Easy Skating x2: 1 space, 0 Energy</li><li>Steady Pace x3: 2 spaces, 1 Energy</li><li>Fast Skating x1: 3 spaces, 2 Energy</li><li>Full Sprint x1: 4 spaces, 3 Energy, +1 Fatigue (not on a Narrow Passage)</li><li>Rest x2: gain 3 Energy</li><li>Controlled Breathing x1: gain 2 Energy, remove 1 Fatigue</li></ul>
-        <H>Equipment (shared deck, found at cities)</H><ul className="list-disc pl-5"><li>Professional Skates: first Movement card each turn costs 1 less Energy</li><li>Thermal Clothing: ignore the first Fatigue point from a Weather or Encounter effect each turn</li><li>Thermos: gain 2 additional Energy when you recover Energy in a city</li><li>Repair Kit (single use): restore 1 durability to a damaged item</li></ul><p className="mt-1">Gear has 3 durability. At 0 it breaks and is removed.</p>
-        <H>Fatigue</H><p>Fatigue runs 0 to 10. Each point shuffles a card from the shared Fatigue deck into your deck: Heavy Legs (unplayable, discarded at end of turn), Exhaustion (your next Movement costs 1 more Energy), Muscle Cramps (lose 1 Energy when drawn, then discard), Complete Exhaustion (no Full Sprint). From Fatigue 6 to 9 every Movement card costs +1 Energy. At Fatigue 10 you bonk: the ice cracks, your turn ends, you rest next turn, and Fatigue resets to 4.</p>
-        <H>The track</H><p>120 spaces: 109 route spaces and 11 cities. Smooth Ice +1 move, Rough Ice -1 move, Cracked Ice +1 Fatigue, Narrow Passage forbids Full Sprint. Landing on an Encounter space draws from the shared Encounter deck. Hover or tap a space for details.</p>
-        <H>City checkpoints</H><p>Passing a city stamps your Stempelkaart and lets you choose one bonus: Gain Energy, Rest &amp; Recover, Draw Cards, or Repair / Gear Up.</p>
-        <H>Special decks</H><p>Once per turn you may draw from ONE Special deck, but only on the matching space: Easy on a Canal Ice or City space, Medium on a Terrain space, Hard on an Encounter space. Available decks glow. Every Special card has a bad effect on a roll of 1-3 and a good effect on a roll of 4-6. Harder decks hit harder and pay off more.</p>
+        <H>Your turn</H><p>Draw up to 5 cards. Play any cards you can afford (tap a card once to select, again to play), draw a Special card if you end your turn on a Special box, then press End Turn. Unplayed cards stay in your hand.</p>
+        <H>The five kinds of decks</H><p>A box only triggers when you land on it (the last space of a move). Passing over a box, or standing on it in a later turn, draws nothing.</p><ul className="list-disc pl-5"><li>Personal deck: your movement cards plus a few Endurance cards. You draw up to 5 each turn.</li><li>Fatigue cards: drawn ONLY when an event or card says so, or when you land on a pink Fatigue box.</li><li>Encounter cards: drawn ONLY when an event or card says so, or when you land on a yellow Encounter box.</li><li>Equipment cards: drawn ONLY when you land on a green Equipment box, or when a card says so.</li><li>Special cards: rare. Drawn ONLY if you land on a gold ★ Special box and end your turn there, where you choose the Easy, Medium or Hard deck. Easy cards gain and lose a little, Hard cards gain and lose a lot.</li></ul><H>Personal deck (10 cards each)</H><ul className="list-disc pl-5"><li>Easy Skating x2: 1 space, 0 Energy</li><li>Steady Pace x3: 2 spaces, 1 Energy</li><li>Fast Skating x1: 3 spaces, 2 Energy</li><li>Full Sprint x1: 4 spaces, 3 Energy, +1 Fatigue (not on a Narrow Passage)</li><li>Rest x2: gain 3 Energy</li><li>Controlled Breathing x1: gain 2 Energy, remove 1 Fatigue</li></ul>
+        <H>Equipment (shared deck, drawn on Equipment boxes)</H><ul className="list-disc pl-5"><li>Professional Skates: first Movement card each turn costs 1 less Energy</li><li>Thermal Clothing: ignore the first Fatigue point from a Weather or Encounter effect each turn</li><li>Thermos: gain 2 additional Energy when you recover Energy in a city</li><li>Repair Kit (single use): restore 1 durability to a damaged item</li></ul><p className="mt-1">Gear has 3 durability. At 0 it breaks and is removed.</p>
+        <H>Fatigue</H><p>Fatigue runs 0 to 10 and is tracked on your sheet. Fatigue cards (Heavy Legs, Exhaustion, Muscle Cramps, Complete Exhaustion) enter your deck only from Fatigue boxes and from events or cards that say so. Resting (removing Fatigue) takes Fatigue cards back out of your deck.</p>
+        <H>The track</H><p>120 spaces: 109 route spaces and 11 cities. Terrain: Smooth Ice +1 move, Rough Ice -1 move, Cracked Ice +1 Fatigue, Narrow Passage forbids Full Sprint. Coloured boxes: yellow ? Encounter, pink Fatigue, green Equipment, gold ★ Special (rare). Hover or tap a space for details.</p>
+        <H>City checkpoints</H><p>Passing a city stamps your Stempelkaart and lets you choose one bonus: Gain Energy, Rest &amp; Recover, Draw Cards from your own deck, or Repair damaged gear.</p>
+        <H>Special decks</H><p>Special boxes (★) are rare. If you land on one and end your turn there, you may draw ONE card from the Easy, Medium or Hard deck, and drawing ends your turn. Every Special card has a bad effect on a roll of 1-3 and a good effect on a roll of 4-6: Easy cards risk and gain little, Hard cards risk and gain a lot.</p>
         <CardReference />
       </div>
       <button onClick={onClose} className="mt-4 w-full rounded-lg bg-[#C8102E] hover:bg-[#e0153a] py-2 font-extrabold text-sm">GOT IT</button>
